@@ -2,6 +2,7 @@ import { Button, Host } from '@expo/ui';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DevAppearanceSwitch } from '@/components/dev-appearance-switch';
 import { IdeaCard } from '@/components/idea-jar/idea-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -26,6 +27,7 @@ export default function IdeaJarScreen() {
           <ThemedText type="subtitle" accessibilityRole="header">
             Idea jar
           </ThemedText>
+          <DevAppearanceSwitch />
 
           <View style={styles.buttons}>
             {TOPIC_BUTTONS.map(({ topic, label }) => (

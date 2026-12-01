@@ -8,7 +8,7 @@ import {
 } from 'expo-router/ui';
 import { Pressable, type PressableProps, View, StyleSheet } from 'react-native';
 
-import { Spacing, WebColumnWidth } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   column: {
     flex: 1,
     width: '100%',
-    maxWidth: WebColumnWidth,
+    maxWidth: 600,
     alignSelf: 'center',
   },
   slot: {
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   },
   innerContainer: {
     width: '100%',
-    maxWidth: WebColumnWidth,
+    maxWidth: 600,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.two,
     borderRadius: Spacing.five,

@@ -1,14 +1,13 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
+import { useContext } from 'react';
 
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AppearanceContext } from '@/components/appearance-provider';
 
+/** The colors of the current theme and scheme. */
 export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
+  return useContext(AppearanceContext).colors;
+}
 
-  return Colors[theme];
+/** The whole Appearance state: mode, theme, scheme, colors, fonts and the setters. */
+export function useAppearance() {
+  return useContext(AppearanceContext);
 }

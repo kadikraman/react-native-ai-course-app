@@ -1,57 +1,43 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { Text, type TextProps, type TextStyle } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { type ThemeColor, type ThemeFonts, type, type TypeName, weightName } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-theme';
 
-export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
-  themeColor?: ThemeColor;
+// Older names, kept for the screens that plan 006 has not restyled yet.
+type LegacyType = 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link';
+
+const legacy: Record<LegacyType, TypeName> = {
+  default: 'secondary',
+  title: 'inviteCode',
+  small: 'caption',
+  smallBold: 'sectionHeader',
+  subtitle: 'titlePhone',
+  link: 'button',
 };
 
-export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
-  const theme = useTheme();
+export type ThemedTextProps = TextProps & {
+  type?: TypeName | LegacyType;
+  themeColor?: ThemeColor;
+  /** Overrides the weight of the type style. */
+  weight?: 400 | 500 | 600 | 700;
+};
 
-  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+/** The style of a design type in the font of the current theme. */
+export function textStyle(fonts: ThemeFonts, name: TypeName, weight?: number): TextStyle {
+  const t = type[name];
+  return {
+    fontFamily: fonts[weightName(weight ?? t.weight)],
+    fontSize: t.size,
+    lineHeight: t.lineHeight,
+    letterSpacing: 'letterSpacing' in t ? t.letterSpacing : undefined,
+    textTransform: 'textTransform' in t ? t.textTransform : undefined,
+  };
 }
 
-const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
-  title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
-  },
-  code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
-  },
-});
+export function ThemedText({ style, type: name = 'secondary', themeColor, weight, ...rest }: ThemedTextProps) {
+  const { colors, fonts } = useAppearance();
+  const typeName = name in legacy ? legacy[name as LegacyType] : (name as TypeName);
+  const color = colors[themeColor ?? (name === 'link' ? 'accent' : 'text')];
+
+  return <Text style={[textStyle(fonts, typeName, weight), { color }, style]} {...rest} />;
+}

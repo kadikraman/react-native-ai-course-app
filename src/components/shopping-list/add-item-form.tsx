@@ -1,14 +1,18 @@
-import { Button, Host, TextInput, type TextInputRef } from '@expo/ui';
+import { Host, TextInput, type TextInputRef } from '@expo/ui';
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Button } from '@/components/ui/button';
+import { nativeFontName, radius, spacing } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-theme';
 
 type AddItemFormProps = {
   onAdd: (name: string) => void;
 };
 
+/** The pill add row: a borderless field and a filled "Add" button. */
 export function AddItemForm({ onAdd }: AddItemFormProps) {
+  const { colors, fonts, scheme } = useAppearance();
   const inputRef = useRef<TextInputRef>(null);
   const text = useRef('');
 
@@ -22,7 +26,14 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
   // React Native lays out the row: the field takes the free space, and the button keeps its
   // own size. (In an @expo/ui Row, a '100%' width is the whole row and pushes the button out.)
   return (
-    <View style={styles.row}>
+    <View
+      style={[
+        styles.pill,
+        { backgroundColor: colors.backgroundElement },
+        scheme === 'dark'
+          ? { borderWidth: 1, borderColor: colors.separator }
+          : { boxShadow: '0 1px 2px rgba(70,50,30,0.06), 0 6px 18px rgba(70,50,30,0.06)' },
+      ]}>
       <Host matchContents={{ vertical: true }} style={styles.field}>
         <TextInput
           ref={inputRef}
@@ -33,21 +44,24 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
             text.current = value;
           }}
           onSubmitEditing={submit}
-          style={{ width: '100%' }}
+          placeholderTextColor={colors.textSecondary}
+          cursorColor={colors.accent}
+          textStyle={{ fontFamily: nativeFontName(fonts.medium), fontSize: 17, color: colors.text }}
+          style={{ width: '100%', paddingHorizontal: 12 }}
         />
       </Host>
-      <Host matchContents>
-        <Button label="Add" variant="filled" onPress={() => submit(text.current)} />
-      </Host>
+      <Button label="Add" size="small" onPress={() => submit(text.current)} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: spacing.xs,
+    padding: 6,
+    borderRadius: radius.pill,
   },
   field: {
     flex: 1,
