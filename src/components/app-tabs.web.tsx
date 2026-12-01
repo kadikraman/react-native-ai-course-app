@@ -6,26 +6,39 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import { Pressable, type PressableProps, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, type PressableProps, View, StyleSheet } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Spacing, WebColumnWidth } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-import { ExternalLink } from './external-link';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
+/**
+ * Web tabs: a bar at the top, and each screen in a centered column below it.
+ * See docs/decisions/2026-12-01-web-centered-column.md
+ */
 export default function AppTabs() {
+  const theme = useTheme();
+
   return (
-    <Tabs>
-      <TabSlot style={{ height: '100%' }} />
+    <Tabs style={[styles.tabs, { backgroundColor: theme.background }]}>
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+          <TabTrigger name="index" href="/" asChild>
+            <TabButton>Shopping</TabButton>
+          </TabTrigger>
+          <TabTrigger name="idea-jar" href="/idea-jar" asChild>
+            <TabButton>Idea jar</TabButton>
+          </TabTrigger>
+          <TabTrigger name="settings" href="/settings" asChild>
+            <TabButton>Settings</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
+      <View style={styles.column}>
+        <TabSlot style={styles.slot} />
+      </View>
     </Tabs>
   );
 }
@@ -46,54 +59,43 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
 }
 
 export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
-    <View {...props} style={styles.tabListContainer}>
+    <ThemedView {...props} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
-        </ThemedText>
-
         {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
       </ThemedView>
-    </View>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  tabListContainer: {
-    position: 'absolute',
+  tabs: {
+    flex: 1,
+  },
+  column: {
+    flex: 1,
     width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
+    maxWidth: WebColumnWidth,
+    alignSelf: 'center',
+  },
+  slot: {
+    flex: 1,
+  },
+  tabListContainer: {
+    width: '100%',
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
     alignItems: 'center',
-    flexDirection: 'row',
   },
   innerContainer: {
+    width: '100%',
+    maxWidth: WebColumnWidth,
     paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
+    paddingHorizontal: Spacing.two,
     borderRadius: Spacing.five,
     flexDirection: 'row',
     alignItems: 'center',
-    flexGrow: 1,
     gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
   },
   pressed: {
     opacity: 0.7,
@@ -102,12 +104,5 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
   },
 });

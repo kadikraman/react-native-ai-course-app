@@ -71,3 +71,6 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+// Web: the width of the centered column on wide windows.
+// See docs/decisions/2026-12-01-web-centered-column.md
+export const WebColumnWidth = 600;
