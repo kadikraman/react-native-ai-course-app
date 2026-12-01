@@ -44,8 +44,9 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Workflow
 
-- When a step needs a check on the phone, stop and ask me to do it, and say exactly what to look for. Do not start a simulator or emulator unless I ask.
-- Do not start the dev server (`npx expo start`) unless I ask. I run it myself in my own terminal so I can scan the QR code.
+- After a UI change, check it yourself with `agent-device` on the iOS Simulator, in Expo Go. You can do this without asking. Use the simulator that already runs this project in Expo Go, and open Expo Go without `--relaunch`. To load a JS change, run `agent-device metro reload`: it reloads the app through my running dev server and does not restart the server. Take screenshots as proof.
+- When a step needs a check on a physical phone, stop and ask me to do it, and say exactly what to look for. Do not boot a simulator or start an emulator unless I ask.
+- Do not start or restart the dev server (`npx expo start`) unless I ask. I run it myself in my own terminal so I can scan the QR code.
 - Commit after each plan step whose checks pass.
 - Record each decision with real options in `docs/decisions/`, in the format that the app-plan skill uses.
 

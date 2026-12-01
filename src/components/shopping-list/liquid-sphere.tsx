@@ -1,6 +1,6 @@
 import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   useDerivedValue,
   useFrameCallback,
@@ -114,6 +114,14 @@ export function LiquidSphere({ ticked, total, celebration, size = 140 }: LiquidS
           ]}
         />
       )}
+      {/* The count, e.g. "2/5". The parent's accessibility label already reads it out. */}
+      <View style={styles.countLayer}>
+        <View style={[styles.countPill, { backgroundColor: theme.background }]}>
+          <Text style={[styles.countText, { color: theme.text }]}>
+            {ticked}/{total}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -124,5 +132,22 @@ const styles = StyleSheet.create({
   },
   fallback: {
     borderWidth: 2,
+  },
+  countLayer: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    pointerEvents: 'none',
+  },
+  countPill: {
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    opacity: 0.9,
+  },
+  countText: {
+    fontSize: 20,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
 });

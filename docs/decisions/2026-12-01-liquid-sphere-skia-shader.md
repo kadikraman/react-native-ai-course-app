@@ -5,7 +5,7 @@ Plan: [001 Shopping list](../plans/001-shopping-list.md)
 
 ## Decision
 
-A sphere at the top of the Shopping screen fills with liquid as items are ticked off. A custom SkSL shader draws it. `Skia.RuntimeEffect.Make` from `@shopify/react-native-skia` compiles the shader, and `react-native-reanimated` shared values drive its uniforms: time, bubble time, fill level, and two theme colors (`accent` for the liquid, `backgroundElement` for the empty part). The level goes from 1% of the height with nothing ticked to 100% with all items ticked, and it moves with a spring. The sphere shows no number. Its accessibility label is "N of M ticked off", or "No items on the list" when the list is empty. When reduce motion is on, time stops and the level jumps with no spring. If the shader does not compile, the app logs an error and shows a plain circle.
+A sphere at the top of the Shopping screen fills with liquid as items are ticked off. A custom SkSL shader draws it. `Skia.RuntimeEffect.Make` from `@shopify/react-native-skia` compiles the shader, and `react-native-reanimated` shared values drive its uniforms: time, bubble time, fill level, and two theme colors (`accent` for the liquid, `backgroundElement` for the empty part). The level goes from 1% of the height with nothing ticked to 100% with all items ticked, and it moves with a spring. The sphere shows no number (replaced by [The sphere shows the ticked count](2026-12-01-sphere-count.md)). Its accessibility label is "N of M ticked off", or "No items on the list" when the list is empty. When reduce motion is on, time stops and the level jumps with no spring. If the shader does not compile, the app logs an error and shows a plain circle.
 
 ## Context
 

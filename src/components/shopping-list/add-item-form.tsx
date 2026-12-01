@@ -1,5 +1,8 @@
-import { Button, Host, Row, TextInput, type TextInputRef } from '@expo/ui';
+import { Button, Host, TextInput, type TextInputRef } from '@expo/ui';
 import { useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Spacing } from '@/constants/theme';
 
 type AddItemFormProps = {
   onAdd: (name: string) => void;
@@ -16,9 +19,11 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
     text.current = '';
   }
 
+  // React Native lays out the row: the field takes the free space, and the button keeps its
+  // own size. (In an @expo/ui Row, a '100%' width is the whole row and pushes the button out.)
   return (
-    <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
-      <Row spacing={8} alignment="center">
+    <View style={styles.row}>
+      <Host matchContents={{ vertical: true }} style={styles.field}>
         <TextInput
           ref={inputRef}
           placeholder="Add an item"
@@ -30,8 +35,21 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
           onSubmitEditing={submit}
           style={{ width: '100%' }}
         />
+      </Host>
+      <Host matchContents>
         <Button label="Add" variant="filled" onPress={() => submit(text.current)} />
-      </Row>
-    </Host>
+      </Host>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  field: {
+    flex: 1,
+  },
+});

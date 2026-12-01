@@ -43,6 +43,11 @@ export default function ShoppingScreen() {
           keyExtractor={(item) => String(item.id)}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
+          ListEmptyComponent={
+            <ThemedText themeColor="textSecondary" style={styles.empty}>
+              Nothing on this list yet
+            </ThemedText>
+          }
           ItemSeparatorComponent={() => (
             <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />
           )}
@@ -74,6 +79,11 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: BottomTabInset + Spacing.three,
+  },
+  empty: {
+    textAlign: 'center',
+    paddingTop: Spacing.five,
+    paddingHorizontal: Spacing.three,
   },
   separator: {
     height: StyleSheet.hairlineWidth,
