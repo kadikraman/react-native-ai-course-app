@@ -1,28 +1,46 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Button, Host } from '@expo/ui';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { IdeaCard } from '@/components/idea-jar/idea-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { BottomTabInset, Spacing } from '@/constants/theme';
+import { useIdea } from '@/hooks/use-idea';
+import type { Topic } from '@/lib/ideas';
+
+const TOPIC_BUTTONS: { topic: Topic; label: string }[] = [
+  { topic: 'dinner', label: 'Dinner ideas' },
+  { topic: 'kids', label: 'Things to do with the kids' },
+  { topic: 'seasonal', label: 'Seasonal home care tips' },
+];
 
 export default function IdeaJarScreen() {
-  const [text, setText] = useState('Loading...');
-
-  useEffect(() => {
-    fetch('/api/ideas?topic=dinner')
-      .then((response) => response.json())
-      .then((idea: { text: string }) => setText(idea.text))
-      .catch((error: unknown) => setText(`Error: ${String(error)}`));
-  }, []);
+  const { state, load } = useIdea();
+  const selected = state.status === 'idle' ? undefined : state.topic;
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <ThemedText type="subtitle" accessibilityRole="header">
-          Idea jar
-        </ThemedText>
-        <ThemedText>{text}</ThemedText>
+        <ScrollView contentContainerStyle={styles.content}>
+          <ThemedText type="subtitle" accessibilityRole="header">
+            Idea jar
+          </ThemedText>
+
+          <View style={styles.buttons}>
+            {TOPIC_BUTTONS.map(({ topic, label }) => (
+              <Host key={topic} matchContents>
+                <Button
+                  label={label}
+                  variant={topic === selected ? 'filled' : 'outlined'}
+                  onPress={() => load(topic)}
+                />
+              </Host>
+            ))}
+          </View>
+
+          <IdeaCard state={state} onAnother={() => selected && load(selected)} />
+        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
@@ -34,7 +52,14 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+  },
+  content: {
     padding: Spacing.three,
-    gap: Spacing.three,
+    paddingBottom: BottomTabInset + Spacing.three,
+    gap: Spacing.four,
+  },
+  buttons: {
+    gap: Spacing.two,
+    alignItems: 'flex-start',
   },
 });
