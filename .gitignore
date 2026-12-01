@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Skia for web: copied from canvaskit-wasm by the postinstall script
+public/canvaskit.wasm

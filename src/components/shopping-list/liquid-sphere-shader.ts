@@ -87,13 +87,17 @@ half4 main(float2 pos) {
 }
 `;
 
-function compile(): SkRuntimeEffect | null {
-  const effect = Skia.RuntimeEffect.Make(LIQUID_SPHERE_SKSL);
-  if (!effect) {
+let compiled: SkRuntimeEffect | null | undefined;
+
+// Compiles the shader on first use, not when the module loads: on web, Skia exists only after
+// CanvasKit loads, and the server render has no Skia at all.
+// See docs/decisions/2026-12-01-skia-web-canvaskit.md
+export function getLiquidSphereEffect(): SkRuntimeEffect | null {
+  if (compiled !== undefined) return compiled;
+  compiled = Skia.RuntimeEffect.Make(LIQUID_SPHERE_SKSL);
+  if (!compiled) {
     // Skia prints the compiler message with console.log. Log a clear error next to it.
     console.error('LiquidSphere: the SkSL shader did not compile. Showing a plain circle instead.');
   }
-  return effect;
+  return compiled;
 }
-
-export const liquidSphereEffect = compile();
