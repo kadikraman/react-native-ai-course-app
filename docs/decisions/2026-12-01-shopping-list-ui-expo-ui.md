@@ -5,7 +5,7 @@ Plan: [001 Shopping list](../plans/001-shopping-list.md)
 
 ## Decision
 
-The Shopping screen uses the universal `@expo/ui` components: `Host`, `TextInput`, `Button`, `List`, `ListItem` and `Checkbox`. Each row has a `Checkbox` in the `leading` slot and a remove `Button` in the `trailing` slot. Remove is a button, not a swipe.
+The Shopping screen uses the universal `@expo/ui` components: `Host`, `TextInput`, `Button`, `List`, `ListItem` and `Checkbox`. Each row has a `Checkbox` in the `leading` slot and a remove `Button` in the `trailing` slot. Remove is a button, not a swipe. (The row part is replaced by [Shopping rows use React Native with swipe to remove](2026-12-01-shopping-rows-react-native-swipe.md).)
 
 ## Context
 

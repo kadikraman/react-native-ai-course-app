@@ -1,61 +1,59 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
+import { AddItemForm } from '@/components/shopping-list/add-item-form';
+import { LiquidSphere } from '@/components/shopping-list/liquid-sphere';
+import { ShoppingListItem } from '@/components/shopping-list/shopping-list-item';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, Spacing } from '@/constants/theme';
+import { ticksOffLastItem, useShoppingList } from '@/hooks/use-shopping-list';
+import { useTheme } from '@/hooks/use-theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+export default function ShoppingScreen() {
+  const { items, addItem, setChecked, removeItem } = useShoppingList();
+  const theme = useTheme();
+  // Goes up by one each time the last item gets ticked off. Drives the bubble burst in the sphere.
+  const [celebration, setCelebration] = useState(0);
 
-export default function HomeScreen() {
+  function handleCheckedChange(id: number, checked: boolean) {
+    if (ticksOffLastItem(items, id, checked)) {
+      setCelebration((count) => count + 1);
+    }
+    setChecked(id, checked);
+  }
+
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <View style={styles.form}>
+          <ThemedText type="subtitle" accessibilityRole="header">
+            Shopping list
           </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+          <LiquidSphere
+            ticked={items.filter((item) => item.checked).length}
+            total={items.length}
+            celebration={celebration}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
+          <AddItemForm onAdd={addItem} />
+        </View>
+        <FlatList
+          data={items}
+          keyExtractor={(item) => String(item.id)}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.listContent}
+          ItemSeparatorComponent={() => (
+            <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />
+          )}
+          renderItem={({ item }) => (
+            <ShoppingListItem
+              item={item}
+              onCheckedChange={(checked) => handleCheckedChange(item.id, checked)}
+              onRemove={() => removeItem(item.id)}
+            />
+          )}
+        />
       </SafeAreaView>
     </ThemedView>
   );
@@ -64,35 +62,21 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
   },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
+  form: {
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.two,
+    gap: Spacing.three,
+  },
+  listContent: {
+    paddingBottom: BottomTabInset + Spacing.three,
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: Spacing.three + 24 + Spacing.three,
   },
 });
