@@ -9,7 +9,9 @@
  */
 
 import type * as households from "../households.js";
+import type * as lib_access from "../lib/access.js";
 import type * as lib_formats from "../lib/formats.js";
+import type * as members from "../members.js";
 import type * as rateLimits from "../rateLimits.js";
 
 import type {
@@ -20,7 +22,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   households: typeof households;
+  "lib/access": typeof lib_access;
   "lib/formats": typeof lib_formats;
+  members: typeof members;
   rateLimits: typeof rateLimits;
 }>;
 

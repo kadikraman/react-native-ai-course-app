@@ -1,6 +1,7 @@
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NameForm } from '@/components/name-form';
 import { JoinHouseholdForm } from '@/components/settings/join-household-form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -32,10 +33,27 @@ export default function SettingsScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top']}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets>
           <ThemedText type="subtitle" accessibilityRole="header">
             Settings
           </ThemedText>
+
+          {ready ? (
+            <View style={styles.section}>
+              <ThemedText type="smallBold" accessibilityRole="header">
+                Your name
+              </ThemedText>
+              <NameForm
+                buttonLabel="Save"
+                defaultName={household.name}
+                onSave={household.setName}
+                savedMessage="Your name is saved."
+              />
+            </View>
+          ) : null}
 
           <View style={styles.section}>
             <ThemedText type="smallBold" accessibilityRole="header">
@@ -57,6 +75,9 @@ export default function SettingsScreen() {
             <ThemedText themeColor="textSecondary">
               Someone in your household types this code on their phone to share your list.
             </ThemedText>
+            {ready ? (
+              <ThemedText>Members: {household.memberNames.join(', ')}</ThemedText>
+            ) : null}
           </View>
 
           <View style={styles.section}>

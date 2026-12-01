@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
+import { HouseholdGate } from '@/components/household-gate';
 import { HouseholdProvider } from '@/components/household-provider';
 
 SplashScreen.preventAutoHideAsync();
@@ -23,7 +24,9 @@ export default function TabLayout() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
             <AnimatedSplashOverlay />
-            <AppTabs />
+            <HouseholdGate>
+              <AppTabs />
+            </HouseholdGate>
           </ThemeProvider>
         </GestureHandlerRootView>
       </HouseholdProvider>

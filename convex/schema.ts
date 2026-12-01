@@ -11,6 +11,21 @@ export default defineSchema({
     .index('by_secretId', ['secretId'])
     .index('by_inviteCode', ['inviteCode']),
 
+  // One member for each device. See docs/decisions/2026-12-01-member-per-device.md
+  members: defineTable({
+    // The secret member ID that the device saves. The server never returns it.
+    secretId: v.string(),
+    name: v.string(),
+    createdAt: v.number(),
+  }).index('by_secretId', ['secretId']),
+
+  memberships: defineTable({
+    householdId: v.id('households'),
+    memberId: v.id('members'),
+  })
+    .index('by_household_member', ['householdId', 'memberId'])
+    .index('by_member', ['memberId']),
+
   shoppingItems: defineTable({
     householdId: v.id('households'),
     name: v.string(),

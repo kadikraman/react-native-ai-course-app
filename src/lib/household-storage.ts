@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { makeDeviceId } from '@/lib/household-random';
+import { makeDeviceId, makeSecretId } from '@/lib/household-random';
 
 const HOUSEHOLD_ID_KEY = 'household.id';
 const DEVICE_ID_KEY = 'household.deviceId';
+const MEMBER_ID_KEY = 'member.secretId';
 
 export function loadHouseholdId() {
   return AsyncStorage.getItem(HOUSEHOLD_ID_KEY);
@@ -23,5 +24,15 @@ export async function loadDeviceId() {
   if (saved) return saved;
   const id = makeDeviceId();
   await AsyncStorage.setItem(DEVICE_ID_KEY, id);
+  return id;
+}
+
+// The secret member ID of this device. See docs/decisions/2026-12-01-member-per-device.md
+// It is made on first use and never changes. Convex has the member only after the name screen.
+export async function loadMemberSecretId() {
+  const saved = await AsyncStorage.getItem(MEMBER_ID_KEY);
+  if (saved) return saved;
+  const id = makeSecretId();
+  await AsyncStorage.setItem(MEMBER_ID_KEY, id);
   return id;
 }

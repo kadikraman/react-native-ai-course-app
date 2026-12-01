@@ -2,27 +2,31 @@ import { ConvexError, v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc } from './_generated/dataModel';
-import type { MutationCtx, QueryCtx } from './_generated/server';
+import type { MutationCtx } from './_generated/server';
 import { internalMutation, mutation, query } from './_generated/server';
+import {
+  addMembership,
+  findHousehold,
+  findMember,
+  findMemberHousehold,
+  findMembership,
+  memberNames,
+} from './lib/access';
 import { isHouseholdId, isInviteCode, normalizeInviteCode } from './lib/formats';
 import { rateLimiter } from './rateLimits';
 
-// Finds a household by its secret ID. Returns null for a bad format or an unknown ID.
-export async function findHousehold(ctx: QueryCtx, secretId: string) {
-  if (!isHouseholdId(secretId)) return null;
-  return await ctx.db
-    .query('households')
-    .withIndex('by_secretId', (q) => q.eq('secretId', secretId))
-    .unique();
-}
-
 // The device makes both values with expo-crypto. See docs/decisions/2026-12-01-household-id-device-random.md
+// The member who creates the household is its first member.
 export const create = mutation({
-  args: { secretId: v.string(), inviteCode: v.string() },
+  args: { secretId: v.string(), inviteCode: v.string(), memberSecretId: v.string() },
   returns: v.null(),
-  handler: async (ctx, { secretId, inviteCode }) => {
+  handler: async (ctx, { secretId, inviteCode, memberSecretId }) => {
     if (!isHouseholdId(secretId) || !isInviteCode(inviteCode)) {
       throw new ConvexError({ kind: 'badFormat' });
+    }
+    const member = await findMember(ctx, memberSecretId);
+    if (!member) {
+      throw new ConvexError({ kind: 'noMember' });
     }
     if (await findHousehold(ctx, secretId)) {
       throw new ConvexError({ kind: 'idTaken' });
@@ -34,7 +38,12 @@ export const create = mutation({
     if (codeOwner) {
       throw new ConvexError({ kind: 'codeTaken' });
     }
-    await ctx.db.insert('households', { secretId, inviteCode, createdAt: Date.now() });
+    const householdId = await ctx.db.insert('households', {
+      secretId,
+      inviteCode,
+      createdAt: Date.now(),
+    });
+    await addMembership(ctx, householdId, member._id);
     return null;
   },
 });
@@ -71,22 +80,23 @@ export const deleteItems = internalMutation({
 const DEVICE_ID_MAX_LENGTH = 64;
 
 /**
- * Joins the household that has this invite code, and deletes the device's current household.
+ * Adds the member to the household that has this invite code. The member's other households
+ * stay as they are. See docs/decisions/2026-12-01-several-households-per-device.md
  * A wrong code returns a result and does not throw: a thrown error rolls back the rate
  * limit count, so the wrong try would not count.
  */
 export const join = mutation({
-  args: { inviteCode: v.string(), deviceId: v.string(), currentSecretId: v.string() },
+  args: { inviteCode: v.string(), deviceId: v.string(), memberSecretId: v.string() },
   returns: v.union(
     v.object({ kind: v.literal('joined'), householdId: v.string() }),
+    v.object({ kind: v.literal('alreadyMember'), householdId: v.string() }),
     v.object({ kind: v.literal('wrongCode') }),
-    v.object({ kind: v.literal('ownHousehold') }),
     v.object({ kind: v.literal('tooManyTries'), retryAfter: v.number() }),
   ),
-  handler: async (ctx, { inviteCode, deviceId, currentSecretId }) => {
-    const current = await findHousehold(ctx, currentSecretId);
-    if (!current) {
-      throw new ConvexError({ kind: 'noHousehold' });
+  handler: async (ctx, { inviteCode, deviceId, memberSecretId }) => {
+    const member = await findMember(ctx, memberSecretId);
+    if (!member) {
+      throw new ConvexError({ kind: 'noMember' });
     }
     if (!deviceId || deviceId.length > DEVICE_ID_MAX_LENGTH) {
       throw new ConvexError({ kind: 'badFormat' });
@@ -104,21 +114,29 @@ export const join = mutation({
       .withIndex('by_inviteCode', (q) => q.eq('inviteCode', code))
       .unique();
     if (!target) return { kind: 'wrongCode' as const };
-    if (target._id === current._id) return { kind: 'ownHousehold' as const };
+    if (await findMembership(ctx, target._id, member._id)) {
+      return { kind: 'alreadyMember' as const, householdId: target.secretId };
+    }
 
-    // See docs/decisions/2026-12-01-join-deletes-old-household.md
-    await deleteHousehold(ctx, current);
+    await addMembership(ctx, target._id, member._id);
     return { kind: 'joined' as const, householdId: target.secretId };
   },
 });
 
-// Returns null when the household does not exist, for example after it was deleted.
+// Returns null when the household does not exist (for example after it was deleted), or
+// when the member is not in it.
 export const get = query({
-  args: { secretId: v.string() },
-  returns: v.union(v.null(), v.object({ inviteCode: v.string() })),
-  handler: async (ctx, { secretId }) => {
-    const household = await findHousehold(ctx, secretId);
-    if (!household) return null;
-    return { inviteCode: household.inviteCode };
+  args: { secretId: v.string(), memberSecretId: v.string() },
+  returns: v.union(
+    v.null(),
+    v.object({ inviteCode: v.string(), memberNames: v.array(v.string()) }),
+  ),
+  handler: async (ctx, { secretId, memberSecretId }) => {
+    const access = await findMemberHousehold(ctx, secretId, memberSecretId);
+    if (!access) return null;
+    return {
+      inviteCode: access.household.inviteCode,
+      memberNames: await memberNames(ctx, access.household._id),
+    };
   },
 });

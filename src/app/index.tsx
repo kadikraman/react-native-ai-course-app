@@ -22,7 +22,7 @@ export default function ShoppingScreen() {
   if (household.status !== 'ready') {
     return (
       <ThemedView style={[styles.container, styles.centered]}>
-        {household.status === 'loading' ? (
+        {household.status !== 'error' ? (
           <ActivityIndicator accessibilityLabel="Loading your household" />
         ) : (
           <>

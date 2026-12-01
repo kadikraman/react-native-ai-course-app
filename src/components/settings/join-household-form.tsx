@@ -1,6 +1,6 @@
 import { Button, Host, TextInput, type TextInputRef } from '@expo/ui';
 import { useRef, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { JoinResult } from '@/components/household-provider';
 import { ThemedText } from '@/components/themed-text';
@@ -17,8 +17,8 @@ function messageFor(result: JoinResult) {
       return 'You joined the household.';
     case 'wrongCode':
       return 'No household has this code.';
-    case 'ownHousehold':
-      return 'This is your household.';
+    case 'alreadyMember':
+      return 'You are already in this household. It is now your current household.';
     case 'tooManyTries': {
       const minutes = Math.max(1, Math.ceil(result.retryAfter / 60_000));
       return `Too many tries. Try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`;
@@ -39,7 +39,7 @@ export function JoinHouseholdForm({ onJoin }: JoinHouseholdFormProps) {
     try {
       const result = await onJoin(code);
       setMessage(messageFor(result));
-      if (result.kind === 'joined') {
+      if (result.kind === 'joined' || result.kind === 'alreadyMember') {
         inputRef.current?.clear();
         text.current = '';
       }
@@ -51,18 +51,12 @@ export function JoinHouseholdForm({ onJoin }: JoinHouseholdFormProps) {
     }
   }
 
-  // See docs/decisions/2026-12-01-join-deletes-old-household.md
-  function confirmJoin() {
+  // A join deletes nothing, so it needs no confirmation.
+  // See docs/decisions/2026-12-01-several-households-per-device.md
+  function submit() {
     const code = text.current.trim();
     if (!code || busy || !onJoin) return;
-    Alert.alert(
-      'Join this household?',
-      'The list of your current household is deleted, also on other devices in it.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Join', style: 'destructive', onPress: () => join(code) },
-      ],
-    );
+    join(code);
   }
 
   return (
@@ -79,12 +73,12 @@ export function JoinHouseholdForm({ onJoin }: JoinHouseholdFormProps) {
             onChangeText={(value) => {
               text.current = value;
             }}
-            onSubmitEditing={confirmJoin}
+            onSubmitEditing={submit}
             style={{ width: '100%' }}
           />
         </Host>
         <Host matchContents>
-          <Button label="Join" variant="filled" onPress={confirmJoin} />
+          <Button label="Join" variant="filled" onPress={submit} />
         </Host>
       </View>
       {message ? (

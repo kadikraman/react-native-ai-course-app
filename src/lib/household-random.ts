@@ -6,8 +6,9 @@ import {
   INVITE_CODE_LENGTH,
 } from '../../convex/lib/formats';
 
-// 32 cryptographically secure random bytes as 64 hex characters.
-export function makeHouseholdId() {
+// 32 cryptographically secure random bytes as 64 hex characters. Used for the household ID
+// and the member ID.
+export function makeSecretId() {
   const bytes = getRandomValues(new Uint8Array(HOUSEHOLD_ID_LENGTH / 2));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
