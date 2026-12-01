@@ -1,26 +1,15 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import { Spacing } from '@/constants/theme';
-import type { ShoppingItem } from '@/hooks/use-shopping-list';
 import { useTheme } from '@/hooks/use-theme';
 
-type ShoppingListItemProps = {
-  item: ShoppingItem;
-  onCheckedChange: (checked: boolean) => void;
-  onRemove: () => void;
-};
+import { ShoppingListItemRow, type ShoppingListItemProps } from './shopping-list-item-row';
 
-// "Added by Kadi", and for a ticked item "Added by Kadi · Done by Sam".
-// See docs/decisions/2026-12-01-item-attribution.md
-function attribution(item: ShoppingItem) {
-  const added = `Added by ${item.addedByName}`;
-  return item.checked && item.checkedByName ? `${added} · Done by ${item.checkedByName}` : added;
-}
-
+// On the phone, a left swipe shows the Remove button.
+// See docs/decisions/2026-12-01-shopping-rows-react-native-swipe.md
+// Web has its own file, shopping-list-item.web.tsx, with no swipe.
 export function ShoppingListItem({ item, onCheckedChange, onRemove }: ShoppingListItemProps) {
   const theme = useTheme();
-  const byLine = attribution(item);
 
   return (
     <ReanimatedSwipeable
@@ -41,74 +30,17 @@ export function ShoppingListItem({ item, onCheckedChange, onRemove }: ShoppingLi
           <Text style={[styles.removeText, { color: theme.onDanger }]}>Remove</Text>
         </Pressable>
       )}>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: item.checked }}
-        accessibilityLabel={`${item.name}, ${byLine}`}
+      <ShoppingListItemRow
+        item={item}
+        onCheckedChange={onCheckedChange}
         accessibilityHint="Swipe left to show the remove button"
-        onPress={() => onCheckedChange(!item.checked)}
-        style={[styles.row, { backgroundColor: theme.background }]}>
-        <View
-          style={[
-            styles.checkbox,
-            { borderColor: item.checked ? theme.accent : theme.textSecondary },
-            item.checked && { backgroundColor: theme.accent },
-          ]}>
-          {item.checked && <Text style={[styles.checkmark, { color: theme.onAccent }]}>✓</Text>}
-        </View>
-        <View style={styles.text}>
-          <Text
-            numberOfLines={2}
-            style={[
-              styles.name,
-              { color: theme.text },
-              item.checked && { color: theme.textSecondary, textDecorationLine: 'line-through' },
-            ]}>
-            {item.name}
-          </Text>
-          <Text numberOfLines={1} style={[styles.byLine, { color: theme.textSecondary }]}>
-            {byLine}
-          </Text>
-        </View>
-      </Pressable>
+        style={{ backgroundColor: theme.background }}
+      />
     </ReanimatedSwipeable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    minHeight: 56,
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkmark: {
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 16,
-  },
-  text: {
-    flex: 1,
-    gap: 2,
-  },
-  name: {
-    fontSize: 17,
-    lineHeight: 22,
-  },
-  byLine: {
-    fontSize: 13,
-    lineHeight: 18,
-  },
   removeAction: {
     justifyContent: 'center',
     alignItems: 'center',
