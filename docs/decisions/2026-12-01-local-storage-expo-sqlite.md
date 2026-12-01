@@ -5,7 +5,7 @@ Plan: [001 Shopping list](../plans/001-shopping-list.md)
 
 ## Decision
 
-The app stores its data on the phone in an SQLite database with `expo-sqlite`, opened with `SQLiteProvider` in the root layout.
+The app stores its data on the phone in an SQLite database with `expo-sqlite`, opened with `SQLiteProvider` in the root layout. (Replaced by [Store household data in Convex](2026-12-01-household-data-convex.md). Step 3 of plan 001 was not built.)
 
 ## Context
 

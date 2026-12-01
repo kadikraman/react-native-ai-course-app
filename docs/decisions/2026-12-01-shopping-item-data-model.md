@@ -5,7 +5,7 @@ Plan: [001 Shopping list](../plans/001-shopping-list.md)
 
 ## Decision
 
-Each shopping item is one row in a `shopping_items` table with four columns: `id` (integer primary key), `name` (text, not empty), `checked` (integer, 0 or 1), and `created_at` (integer, Unix time in milliseconds). The list shows items in `created_at` order. (Sort order replaced by [Ticked items go to the bottom, new items go to the top](2026-12-01-shopping-list-order.md).) Migration 1 creates the table, and `PRAGMA user_version` records which migrations ran.
+Each shopping item is one row in a `shopping_items` table with four columns: `id` (integer primary key), `name` (text, not empty), `checked` (integer, 0 or 1), and `created_at` (integer, Unix time in milliseconds). The list shows items in `created_at` order. (Sort order replaced by [Ticked items go to the bottom, new items go to the top](2026-12-01-shopping-list-order.md).) Migration 1 creates the table, and `PRAGMA user_version` records which migrations ran. (Replaced by [Shopping items are Convex documents linked to a household](2026-12-01-shopping-items-convex-model.md).)
 
 ## Context
 
