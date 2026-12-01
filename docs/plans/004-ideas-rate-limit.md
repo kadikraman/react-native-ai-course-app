@@ -30,7 +30,7 @@ Each step ends with a commit on `main` when its checks pass.
 - Someone calls `ideas.limit` directly and uses up the global limit or the limit of another IP. Handled in step 1 with the shared secret.
 - Many people behind one IP (an office or a mobile carrier NAT) share one per-IP limit. Accepted: 30 per minute is far above what one person presses.
 - One attacker with many IPs can use up the global limit and block everyone for up to a minute. Accepted, as with the invite-code limit.
-- Parallel requests with the same key conflict in Convex: in a check of 20 parallel calls to `ideas.limit`, 6 failed with `OptimisticConcurrencyControlFailure`, and the route returned 503 for them. Found in step 2. Open: not handled yet.
+- Parallel requests with the same key conflict in Convex: in a check of 20 parallel calls to `ideas.limit`, 6 failed with `OptimisticConcurrencyControlFailure`, and the route returned 503 for them. Found in step 2, and handled after it: the route now returns 429 for a write conflict. 3 rounds of 40 parallel requests got only 200 and 429.
 - The extra call to Convex makes each idea slower. Checked in step 2: the idea still shows without a long wait on the simulator.
 
 ## Assumptions and open questions
@@ -47,3 +47,4 @@ Each step ends with a commit on `main` when its checks pass.
 - [The ideas limit mutation needs a shared secret](../decisions/2026-12-01-ideas-limit-shared-secret.md)
 - [The worktree waits for a rebase before it pushes to Convex](../decisions/2026-12-01-worktree-convex-push-after-rebase.md)
 - [Plan 004 is checked in the main checkout](../decisions/2026-12-01-ideas-rate-limit-check-in-main.md)
+- [A write conflict in the ideas limit check returns 429](../decisions/2026-12-01-ideas-limit-conflict-429.md)
