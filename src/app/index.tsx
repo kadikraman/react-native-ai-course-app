@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AddItemForm } from '@/components/shopping-list/add-item-form';
@@ -9,13 +9,34 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { ticksOffLastItem, useShoppingList } from '@/hooks/use-shopping-list';
+import { useHousehold } from '@/hooks/use-household';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function ShoppingScreen() {
   const { items, addItem, setChecked, removeItem } = useShoppingList();
   const theme = useTheme();
+  const household = useHousehold();
   // Goes up by one each time the last item gets ticked off. Drives the bubble burst in the sphere.
   const [celebration, setCelebration] = useState(0);
+
+  if (household.status !== 'ready') {
+    return (
+      <ThemedView style={[styles.container, styles.centered]}>
+        {household.status === 'loading' ? (
+          <ActivityIndicator accessibilityLabel="Loading your household" />
+        ) : (
+          <>
+            <ThemedText themeColor="textSecondary" style={styles.empty}>
+              Could not reach the server.
+            </ThemedText>
+            <Pressable accessibilityRole="button" onPress={household.retry} hitSlop={Spacing.two}>
+              <ThemedText type="link">Try again</ThemedText>
+            </Pressable>
+          </>
+        )}
+      </ThemedView>
+    );
+  }
 
   function handleCheckedChange(id: number, checked: boolean) {
     if (ticksOffLastItem(items, id, checked)) {
@@ -70,6 +91,11 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+  },
+  centered: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.three,
   },
   form: {
     paddingHorizontal: Spacing.three,
