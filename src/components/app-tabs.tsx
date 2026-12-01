@@ -20,6 +20,10 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="idea-jar">
+        <NativeTabs.Trigger.Label>Idea jar</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="lightbulb" md="lightbulb" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
