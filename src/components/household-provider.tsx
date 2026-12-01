@@ -38,6 +38,7 @@ export type HouseholdState =
       join: (inviteCode: string) => Promise<JoinResult>;
       switchTo: (householdId: string) => void;
       leave: () => Promise<void>;
+      deleteHousehold: () => Promise<void>;
       setName: (name: string) => Promise<void>;
     };
 
@@ -58,6 +59,7 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
   const createHousehold = useMutation(api.households.create);
   const joinMutation = useMutation(api.households.join);
   const leaveMutation = useMutation(api.households.leave);
+  const removeMutation = useMutation(api.households.remove);
   const registerMember = useMutation(api.members.register);
   const [memberSecretId, setMemberSecretId] = useState<string | null>(null);
   // The saved current household. It can name a household that is no longer in the list.
@@ -177,6 +179,13 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
     await leaveMutation({ secretId: currentId, memberSecretId });
   }, [memberSecretId, currentId, leaveMutation]);
 
+  // Deletes the current household for every member. Like a leave, the oldest other
+  // household becomes current, or a new household is created when none is left.
+  const deleteHousehold = useCallback(async () => {
+    if (!memberSecretId || !currentId) return;
+    await removeMutation({ secretId: currentId, memberSecretId });
+  }, [memberSecretId, currentId, removeMutation]);
+
   let state: HouseholdState;
   // "Try again": clearing the error lets the effect above create the household again.
   if (failed) state = { status: 'error', retry: () => setFailed(false) };
@@ -193,6 +202,7 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
       join,
       switchTo,
       leave,
+      deleteHousehold,
       setName,
     };
   } else state = { status: 'loading' };

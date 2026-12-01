@@ -48,32 +48,78 @@ export const create = mutation({
   },
 });
 
-const ITEM_DELETE_BATCH = 500;
+const DELETE_BATCH = 500;
 
-// Deletes the household at once, so that no function can find it any more. Its items are
-// deleted after, in batches, so that a long list cannot go over the limits of one mutation.
+// Deletes the household at once, so that no function can find it any more. Its items and
+// memberships are deleted after, in batches, so that a long list cannot go over the limits
+// of one mutation.
 export async function deleteHousehold(ctx: MutationCtx, household: Doc<'households'>) {
   await ctx.db.delete(household._id);
-  await ctx.scheduler.runAfter(0, internal.households.deleteItems, {
+  await ctx.scheduler.runAfter(0, internal.households.deleteHouseholdRows, {
     householdId: household._id,
   });
 }
 
-export const deleteItems = internalMutation({
+// Deletes up to one batch of items, then of memberships, and runs again until none is left.
+export const deleteHouseholdRows = internalMutation({
   args: { householdId: v.id('households') },
   returns: v.null(),
   handler: async (ctx, { householdId }) => {
     const items = await ctx.db
       .query('shoppingItems')
       .withIndex('by_household', (q) => q.eq('householdId', householdId))
-      .take(ITEM_DELETE_BATCH);
-    for (const item of items) {
-      await ctx.db.delete(item._id);
-    }
-    if (items.length === ITEM_DELETE_BATCH) {
-      await ctx.scheduler.runAfter(0, internal.households.deleteItems, { householdId });
+      .take(DELETE_BATCH);
+    for (const item of items) await ctx.db.delete(item._id);
+
+    const memberships =
+      items.length < DELETE_BATCH
+        ? await ctx.db
+            .query('memberships')
+            .withIndex('by_household_member', (q) => q.eq('householdId', householdId))
+            .take(DELETE_BATCH)
+        : [];
+    for (const membership of memberships) await ctx.db.delete(membership._id);
+
+    if (items.length === DELETE_BATCH || memberships.length === DELETE_BATCH) {
+      await ctx.scheduler.runAfter(0, internal.households.deleteHouseholdRows, { householdId });
     }
     return null;
+  },
+});
+
+/**
+ * "Delete household data": deletes the household for every member, with its items and
+ * memberships. Other devices see it go from their list.
+ */
+export const remove = mutation({
+  args: { secretId: v.string(), memberSecretId: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { secretId, memberSecretId }) => {
+    const access = await findMemberHousehold(ctx, secretId, memberSecretId);
+    if (!access) {
+      throw new ConvexError({ kind: 'notFound' });
+    }
+    await deleteHousehold(ctx, access.household);
+    return null;
+  },
+});
+
+/**
+ * For the developer only, from the command line: deletes a household by its invite code,
+ * for test data that no device can reach.
+ * npx convex run households:removeByInviteCode '{"inviteCode":"TESTZZ22"}'
+ */
+export const removeByInviteCode = internalMutation({
+  args: { inviteCode: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { inviteCode }) => {
+    const household = await ctx.db
+      .query('households')
+      .withIndex('by_inviteCode', (q) => q.eq('inviteCode', inviteCode))
+      .unique();
+    if (!household) return false;
+    await deleteHousehold(ctx, household);
+    return true;
   },
 });
 

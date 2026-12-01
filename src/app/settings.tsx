@@ -56,6 +56,30 @@ export default function SettingsScreen() {
     );
   }
 
+  function confirmDelete() {
+    if (household.status !== 'ready') return;
+    Alert.alert(
+      'Delete household data?',
+      'This deletes the list for everyone in this household. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            household.deleteHousehold().catch((error) => {
+              console.warn('Could not delete the household', error);
+              Alert.alert(
+                'Could not delete the household',
+                'Could not reach the server. Try again.',
+              );
+            });
+          },
+        },
+      ],
+    );
+  }
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top']}>
@@ -127,6 +151,16 @@ export default function SettingsScreen() {
                 hitSlop={Spacing.two}
                 style={styles.leave}>
                 <ThemedText style={{ color: theme.danger }}>Leave household</ThemedText>
+              </Pressable>
+            ) : null}
+            {ready ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint="Deletes the list for everyone in this household"
+                onPress={confirmDelete}
+                hitSlop={Spacing.two}
+                style={styles.leave}>
+                <ThemedText style={{ color: theme.danger }}>Delete household data</ThemedText>
               </Pressable>
             ) : null}
           </View>
