@@ -71,7 +71,7 @@ export function TextField({
             color: colors.text,
             letterSpacing,
           }}
-          style={{ width: '100%' }}
+          style={{ width: '100%', backgroundColor: 'transparent', borderWidth: 0 }}
         />
       </Host>
     </View>

@@ -47,7 +47,7 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
           placeholderTextColor={colors.textSecondary}
           cursorColor={colors.accent}
           textStyle={{ fontFamily: nativeFontName(fonts.medium), fontSize: 17, color: colors.text }}
-          style={{ width: '100%', paddingHorizontal: 12 }}
+          style={{ width: '100%', paddingHorizontal: 12, backgroundColor: 'transparent', borderWidth: 0 }}
         />
       </Host>
       <Button label="Add" size="small" onPress={() => submit(text.current)} />
