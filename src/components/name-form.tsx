@@ -17,6 +17,8 @@ type NameFormProps = {
   savedMessage?: string;
   /** 'stacked' is the Name screen: a 56 pt field and a full-width button below it. */
   layout?: 'inline' | 'stacked';
+  /** The field color: 'element' on the page background, 'plain' inside a card. */
+  fieldTone?: 'plain' | 'element';
 };
 
 export function NameForm({
@@ -26,6 +28,7 @@ export function NameForm({
   onSave,
   savedMessage,
   layout = 'inline',
+  fieldTone,
 }: NameFormProps) {
   const inputRef = useRef<TextInputRef>(null);
   const text = useRef(defaultName ?? '');
@@ -66,7 +69,7 @@ export function NameForm({
       onSubmitEditing={save}
       height={stacked ? 56 : 48}
       fontSize={stacked ? 18 : 17}
-      tone={stacked ? 'element' : 'plain'}
+      tone={fieldTone ?? (stacked ? 'element' : 'plain')}
       error={message?.kind === 'error'}
     />
   );

@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NameForm } from '@/components/name-form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { AppMark } from '@/components/ui/app-mark';
+import { Card } from '@/components/ui/card';
+import { breakpoints } from '@/constants/theme';
 import { useHousehold } from '@/hooks/use-household';
 
 /**
@@ -15,20 +17,50 @@ import { useHousehold } from '@/hooks/use-household';
  */
 export function HouseholdGate({ children }: { children: ReactNode }) {
   const household = useHousehold();
+  const { width } = useWindowDimensions();
   if (household.status !== 'needsName') return children;
+
+  const inCard = Platform.OS === 'web' && width >= breakpoints.tablet;
+  const content = (
+    <View style={styles.content}>
+      <AppMark size={64} />
+      <View style={styles.texts}>
+        <ThemedText type="titlePhone" accessibilityRole="header">
+          What is your name?
+        </ThemedText>
+        <ThemedText type="secondary" themeColor="textSecondary" style={styles.helper}>
+          Your household sees it next to the items that you add and tick off.
+        </ThemedText>
+      </View>
+      <NameForm
+        buttonLabel="Continue"
+        autoFocus
+        layout="stacked"
+        fieldTone={inCard ? 'plain' : 'element'}
+        onSave={household.registerName}
+      />
+    </View>
+  );
+
+  // Web from 768 px: a centered card.
+  if (inCard) {
+    return (
+      <ThemedView style={[styles.container, styles.centered]}>
+        <Card radius={32} style={styles.card}>
+          {content}
+        </Card>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.container}>
-        <View style={styles.content}>
-          <ThemedText type="subtitle" accessibilityRole="header">
-            What is your name?
-          </ThemedText>
-          <ThemedText themeColor="textSecondary">
-            Your household sees it next to the items that you add and tick off.
-          </ThemedText>
-          <NameForm buttonLabel="Continue" autoFocus onSave={household.registerName} />
-        </View>
+        <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            {content}
+          </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </ThemedView>
   );
@@ -38,9 +70,30 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  centered: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 480,
+    padding: 40,
+  },
+  scroll: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 40,
+    paddingBottom: 24,
+  },
   content: {
-    padding: Spacing.three,
-    paddingTop: Spacing.six,
-    gap: Spacing.three,
+    gap: 28,
+  },
+  texts: {
+    gap: 8,
+  },
+  helper: {
+    fontSize: 16,
+    lineHeight: 24,
   },
 });
