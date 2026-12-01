@@ -15,11 +15,17 @@ type IdeaCardProps = {
 export function IdeaCard({ state, onAnother }: IdeaCardProps) {
   const theme = useTheme();
   const ideaText = state.status === 'ready' ? state.idea.text : undefined;
+  const errorText = state.status === 'error' ? errorMessage(state.retryAfterSeconds) : undefined;
 
   // Screen readers read each new idea out loud.
   useEffect(() => {
     if (ideaText) AccessibilityInfo.announceForAccessibility(ideaText);
   }, [ideaText]);
+
+  // Screen readers also read the error, so that a refused press is not silent.
+  useEffect(() => {
+    if (errorText) AccessibilityInfo.announceForAccessibility(errorText);
+  }, [errorText]);
 
   return (
     <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
@@ -35,7 +41,7 @@ export function IdeaCard({ state, onAnother }: IdeaCardProps) {
 
       {state.status === 'error' && (
         <>
-          <ThemedText style={styles.center}>Could not get an idea</ThemedText>
+          <ThemedText style={styles.center}>{errorText}</ThemedText>
           <Host matchContents>
             <Button label="Try again" variant="filled" onPress={onAnother} />
           </Host>
@@ -54,6 +60,13 @@ export function IdeaCard({ state, onAnother }: IdeaCardProps) {
       )}
     </View>
   );
+}
+
+// A rate-limited request gets a wait time. Any other failure gets the general message.
+function errorMessage(retryAfterSeconds: number | undefined): string {
+  if (retryAfterSeconds === undefined) return 'Could not get an idea';
+  const unit = retryAfterSeconds === 1 ? 'second' : 'seconds';
+  return `Too many ideas. Try again in ${retryAfterSeconds} ${unit}.`;
 }
 
 const styles = StyleSheet.create({
