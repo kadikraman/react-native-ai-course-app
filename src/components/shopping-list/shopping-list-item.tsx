@@ -11,8 +11,16 @@ type ShoppingListItemProps = {
   onRemove: () => void;
 };
 
+// "Added by Kadi", and for a ticked item "Added by Kadi · Done by Sam".
+// See docs/decisions/2026-12-01-item-attribution.md
+function attribution(item: ShoppingItem) {
+  const added = `Added by ${item.addedByName}`;
+  return item.checked && item.checkedByName ? `${added} · Done by ${item.checkedByName}` : added;
+}
+
 export function ShoppingListItem({ item, onCheckedChange, onRemove }: ShoppingListItemProps) {
   const theme = useTheme();
+  const byLine = attribution(item);
 
   return (
     <ReanimatedSwipeable
@@ -36,7 +44,7 @@ export function ShoppingListItem({ item, onCheckedChange, onRemove }: ShoppingLi
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: item.checked }}
-        accessibilityLabel={item.name}
+        accessibilityLabel={`${item.name}, ${byLine}`}
         accessibilityHint="Swipe left to show the remove button"
         onPress={() => onCheckedChange(!item.checked)}
         style={[styles.row, { backgroundColor: theme.background }]}>
@@ -48,15 +56,20 @@ export function ShoppingListItem({ item, onCheckedChange, onRemove }: ShoppingLi
           ]}>
           {item.checked && <Text style={[styles.checkmark, { color: theme.onAccent }]}>✓</Text>}
         </View>
-        <Text
-          numberOfLines={2}
-          style={[
-            styles.name,
-            { color: theme.text },
-            item.checked && { color: theme.textSecondary, textDecorationLine: 'line-through' },
-          ]}>
-          {item.name}
-        </Text>
+        <View style={styles.text}>
+          <Text
+            numberOfLines={2}
+            style={[
+              styles.name,
+              { color: theme.text },
+              item.checked && { color: theme.textSecondary, textDecorationLine: 'line-through' },
+            ]}>
+            {item.name}
+          </Text>
+          <Text numberOfLines={1} style={[styles.byLine, { color: theme.textSecondary }]}>
+            {byLine}
+          </Text>
+        </View>
       </Pressable>
     </ReanimatedSwipeable>
   );
@@ -84,10 +97,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 16,
   },
-  name: {
+  text: {
     flex: 1,
+    gap: 2,
+  },
+  name: {
     fontSize: 17,
     lineHeight: 22,
+  },
+  byLine: {
+    fontSize: 13,
+    lineHeight: 18,
   },
   removeAction: {
     justifyContent: 'center',

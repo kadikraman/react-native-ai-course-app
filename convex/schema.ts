@@ -31,5 +31,9 @@ export default defineSchema({
     name: v.string(),
     checked: v.boolean(),
     createdAt: v.number(),
+    // See docs/decisions/2026-12-01-item-attribution.md
+    addedBy: v.id('members'),
+    // Set while the item is ticked, cleared when it is unticked.
+    checkedBy: v.optional(v.id('members')),
   }).index('by_household', ['householdId']),
 });

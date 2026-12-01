@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,14 +8,21 @@ import { ShoppingListItem } from '@/components/shopping-list/shopping-list-item'
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
-import { ticksOffLastItem, useShoppingList } from '@/hooks/use-shopping-list';
+import { type ShoppingItem, ticksOffLastItem, useShoppingList } from '@/hooks/use-shopping-list';
 import { useHousehold } from '@/hooks/use-household';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function ShoppingScreen() {
-  const { items, addItem, setChecked, removeItem } = useShoppingList();
   const theme = useTheme();
   const household = useHousehold();
+  const ready = household.status === 'ready';
+  const householdId = ready ? household.householdId : null;
+  const memberSecretId = ready ? household.memberSecretId : null;
+  const access = useMemo(
+    () => (householdId && memberSecretId ? { householdId, memberSecretId } : null),
+    [householdId, memberSecretId],
+  );
+  const { items, loaded, addItem, setChecked, removeItem } = useShoppingList(access);
   // Goes up by one each time the last item gets ticked off. Drives the bubble burst in the sphere.
   const [celebration, setCelebration] = useState(0);
 
@@ -38,7 +45,7 @@ export default function ShoppingScreen() {
     );
   }
 
-  function handleCheckedChange(id: number, checked: boolean) {
+  function handleCheckedChange(id: ShoppingItem['id'], checked: boolean) {
     if (ticksOffLastItem(items, id, checked)) {
       setCelebration((count) => count + 1);
     }
@@ -61,13 +68,17 @@ export default function ShoppingScreen() {
         </View>
         <FlatList
           data={items}
-          keyExtractor={(item) => String(item.id)}
+          keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
-            <ThemedText themeColor="textSecondary" style={styles.empty}>
-              Nothing on this list yet
-            </ThemedText>
+            loaded ? (
+              <ThemedText themeColor="textSecondary" style={styles.empty}>
+                Nothing on this list yet
+              </ThemedText>
+            ) : (
+              <ActivityIndicator style={styles.listLoading} accessibilityLabel="Loading the list" />
+            )
           }
           ItemSeparatorComponent={() => (
             <View style={[styles.separator, { backgroundColor: theme.backgroundSelected }]} />
@@ -110,6 +121,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingTop: Spacing.five,
     paddingHorizontal: Spacing.three,
+  },
+  listLoading: {
+    paddingTop: Spacing.five,
   },
   separator: {
     height: StyleSheet.hairlineWidth,
