@@ -7,6 +7,8 @@ Plan: [001 Shopping list](../plans/001-shopping-list.md)
 
 The liquid sphere shows the count of ticked items over all items, for example "0/5" or "2/5", in the center of the sphere. The count sits on a small pill in the page background color (`theme.background`, 90% opacity) with bold text in `theme.text`. With no items it shows "0/0". The accessibility label ("2 of 5 ticked off", or "No items on the list") stays on the sphere, and the count text is inside that accessible element, so a screen reader reads the label once. This replaces the "no number on the sphere" part of [A Skia shader draws the liquid sphere](2026-12-01-liquid-sphere-skia-shader.md).
 
+(The pill color and the label are replaced by [The sphere uses its own theme colors](2026-12-01-sphere-theme-colors.md).)
+
 ## Context
 
 Product call by the user during step 1 of plan 001. The earlier request said that the sphere shows no number because the list gets its own count later. The user now wants the count on the sphere.

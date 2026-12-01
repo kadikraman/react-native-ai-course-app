@@ -7,6 +7,8 @@ Plan: [005 Web support](../plans/005-web-support.md)
 
 On web, each screen is a column about 600 px wide in the middle of the window, with the tabs at the top. On a narrow window, the column uses the full width.
 
+(Replaced by [A top bar and two columns on wide web windows](2026-12-01-web-top-bar-two-columns.md).)
+
 ## Context
 
 The screens are made for a phone. On a wide desktop window, a full-width list and form are hard to read.
