@@ -1,21 +1,40 @@
-import { Button, Host } from '@expo/ui';
-import { useEffect } from 'react';
-import { AccessibilityInfo, ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Spinner } from '@/components/ui/spinner';
 import type { IdeaState } from '@/hooks/use-idea';
 import { useTheme } from '@/hooks/use-theme';
+import type { Topic } from '@/lib/ideas';
+
+// PROPOSED copy. See docs/decisions/2026-12-01-build-proposed-design-parts.md
+const CARD_LABEL: Record<Topic, string> = {
+  dinner: 'Dinner idea',
+  kids: 'Idea for the kids',
+  seasonal: 'Home care tip',
+};
 
 type IdeaCardProps = {
   state: IdeaState;
   onAnother: () => void;
+  /** Desktop web: a larger card and idea text. */
+  large?: boolean;
 };
 
-export function IdeaCard({ state, onAnother }: IdeaCardProps) {
-  const theme = useTheme();
+export function IdeaCard({ state, onAnother, large }: IdeaCardProps) {
+  const colors = useTheme();
   const ideaText = state.status === 'ready' ? state.idea.text : undefined;
-  const errorText = state.status === 'error' ? errorMessage(state.retryAfterSeconds) : undefined;
+  const retryAfter = state.status === 'error' ? state.retryAfterSeconds : undefined;
+  const secondsLeft = useCountdown(retryAfter);
+  const errorText =
+    state.status !== 'error'
+      ? undefined
+      : retryAfter === undefined
+        ? 'Could not get an idea'
+        : waitMessage(secondsLeft);
 
   // Screen readers read each new idea out loud.
   useEffect(() => {
@@ -23,68 +42,113 @@ export function IdeaCard({ state, onAnother }: IdeaCardProps) {
   }, [ideaText]);
 
   // Screen readers also read the error, so that a refused press is not silent.
+  const announcedError = state.status === 'error' ? (retryAfter === undefined ? 'Could not get an idea' : waitMessage(retryAfter)) : undefined;
   useEffect(() => {
-    if (errorText) AccessibilityInfo.announceForAccessibility(errorText);
-  }, [errorText]);
+    if (announcedError) AccessibilityInfo.announceForAccessibility(announcedError);
+  }, [announcedError]);
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+    <Card
+      radius={large ? 32 : 28}
+      style={[styles.card, large && styles.cardLarge]}
+      accessibilityLiveRegion="polite"
+      aria-live="polite">
       {state.status === 'idle' && (
-        <ThemedText themeColor="textSecondary" style={styles.center}>
-          Pick a topic to get an idea.
-        </ThemedText>
+        <>
+          <StateIcon name="jar" />
+          <ThemedText type="body" themeColor="textSecondary" style={styles.center}>
+            Pick a topic to get an idea.
+          </ThemedText>
+        </>
       )}
 
-      {state.status === 'loading' && (
-        <ActivityIndicator accessibilityLabel="Getting an idea" color={theme.textSecondary} />
-      )}
+      {state.status === 'loading' && <Spinner label="Getting an idea" />}
 
       {state.status === 'error' && (
         <>
-          <ThemedText style={styles.center}>{errorText}</ThemedText>
-          <Host matchContents>
-            <Button label="Try again" variant="filled" onPress={onAnother} />
-          </Host>
+          <StateIcon name={retryAfter === undefined ? 'alert' : 'clock'} />
+          <ThemedText type="body" style={styles.center}>
+            {errorText}
+          </ThemedText>
+          <Button label="Try again" kind="outlined" onPress={onAnother} />
         </>
       )}
 
       {state.status === 'ready' && (
         <>
-          <ThemedText style={styles.idea} accessibilityLiveRegion="polite">
-            {state.idea.text}
+          <ThemedText type="label" themeColor="textSecondary">
+            {CARD_LABEL[state.topic]}
           </ThemedText>
-          <Host matchContents>
-            <Button label="Give me another one" variant="filled" onPress={onAnother} />
-          </Host>
+          <View style={styles.ideaBox}>
+            <ThemedText type={large ? 'ideaDesktop' : 'ideaPhone'} style={[styles.center, large && styles.ideaLarge]}>
+              {state.idea.text}
+            </ThemedText>
+          </View>
+          <Button label="Give me another one" size="large" fullWidth onPress={onAnother} />
         </>
       )}
-    </View>
+    </Card>
   );
+
+  function StateIcon({ name }: { name: IconName }) {
+    return (
+      <View style={[styles.circle, { backgroundColor: colors.backgroundSelected }]}>
+        <Icon name={name} size={26} color={colors.textSecondary} />
+      </View>
+    );
+  }
 }
 
-// A rate-limited request gets a wait time. Any other failure gets the general message.
-function errorMessage(retryAfterSeconds: number | undefined): string {
-  if (retryAfterSeconds === undefined) return 'Could not get an idea';
-  const unit = retryAfterSeconds === 1 ? 'second' : 'seconds';
-  return `Too many ideas. Try again in ${retryAfterSeconds} ${unit}.`;
+function waitMessage(seconds: number) {
+  const unit = seconds === 1 ? 'second' : 'seconds';
+  return `Too many ideas. Try again in ${seconds} ${unit}.`;
+}
+
+/** Counts down from `start` seconds, once per second, and stops at 1. */
+function useCountdown(start: number | undefined) {
+  const [left, setLeft] = useState({ start, value: start ?? 0 });
+  if (left.start !== start) setLeft({ start, value: start ?? 0 });
+
+  useEffect(() => {
+    if (start === undefined) return;
+    const timer = setInterval(() => {
+      setLeft((current) => ({ ...current, value: Math.max(1, current.value - 1) }));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [start]);
+
+  return left.value;
 }
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 180,
-    borderRadius: 20,
-    padding: Spacing.four,
-    gap: Spacing.four,
+    minHeight: 360,
+    paddingTop: 36,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    gap: 24,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardLarge: {
+    minHeight: 520,
+    padding: 48,
+  },
+  ideaBox: {
+    flex: 1,
     justifyContent: 'center',
   },
   center: {
     textAlign: 'center',
   },
-  idea: {
-    fontSize: 22,
-    lineHeight: 30,
-    fontWeight: 600,
-    textAlign: 'center',
+  ideaLarge: {
+    maxWidth: 620,
+  },
+  circle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

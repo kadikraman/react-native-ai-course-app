@@ -1,49 +1,55 @@
-import { Button, Host } from '@expo/ui';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DevAppearanceSwitch } from '@/components/dev-appearance-switch';
 import { IdeaCard } from '@/components/idea-jar/idea-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { Chip } from '@/components/ui/chip';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { BottomTabInset, spacing } from '@/constants/theme';
 import { useIdea } from '@/hooks/use-idea';
+import { useTheme } from '@/hooks/use-theme';
 import type { Topic } from '@/lib/ideas';
 
-const TOPIC_BUTTONS: { topic: Topic; label: string }[] = [
-  { topic: 'dinner', label: 'Dinner ideas' },
-  { topic: 'kids', label: 'Things to do with the kids' },
-  { topic: 'seasonal', label: 'Seasonal home care tips' },
+const TOPICS: { topic: Topic; label: string; icon: IconName }[] = [
+  { topic: 'dinner', label: 'Dinner ideas', icon: 'pot' },
+  { topic: 'kids', label: 'Things to do with the kids', icon: 'sparkle' },
+  { topic: 'seasonal', label: 'Seasonal home care tips', icon: 'leaf' },
 ];
 
 export default function IdeaJarScreen() {
+  const colors = useTheme();
+  const insets = useSafeAreaInsets();
   const { state, load } = useIdea();
   const selected = state.status === 'idle' ? undefined : state.topic;
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <ThemedText type="subtitle" accessibilityRole="header">
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm }]}>
+        <View style={styles.header}>
+          <ThemedText type="titlePhone" accessibilityRole="header" style={styles.flex}>
             Idea jar
           </ThemedText>
-          <DevAppearanceSwitch />
-
-          <View style={styles.buttons}>
-            {TOPIC_BUTTONS.map(({ topic, label }) => (
-              <Host key={topic} matchContents>
-                <Button
-                  label={label}
-                  variant={topic === selected ? 'filled' : 'outlined'}
-                  onPress={() => load(topic)}
-                />
-              </Host>
-            ))}
+          <View style={[styles.jar, { backgroundColor: colors.backgroundSelected }]}>
+            <Icon name="jar" size={22} color={colors.accent} />
           </View>
+        </View>
 
-          <IdeaCard state={state} onAnother={() => selected && load(selected)} />
-        </ScrollView>
-      </SafeAreaView>
+        <View style={styles.chips} role="radiogroup" accessibilityRole="radiogroup" aria-label="Topic">
+          {TOPICS.map(({ topic, label, icon }) => (
+            <Chip
+              key={topic}
+              label={label}
+              icon={icon}
+              selected={topic === selected}
+              onPress={() => load(topic)}
+            />
+          ))}
+        </View>
+
+        <IdeaCard state={state} onAnother={() => selected && load(selected)} />
+      </ScrollView>
     </ThemedView>
   );
 }
@@ -52,16 +58,30 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  safeArea: {
+  flex: {
     flex: 1,
   },
   content: {
-    padding: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    gap: Spacing.four,
+    paddingHorizontal: spacing.md,
+    paddingBottom: BottomTabInset + spacing.md,
   },
-  buttons: {
-    gap: Spacing.two,
-    alignItems: 'flex-start',
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    marginBottom: 20,
+  },
+  jar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginBottom: spacing.lg - 8,
   },
 });

@@ -1,4 +1,6 @@
 import { Button as UIButton, Host, Text as UIText } from '@expo/ui';
+import { fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers';
+import { frame } from '@expo/ui/swift-ui/modifiers';
 import { StyleSheet, View } from 'react-native';
 
 import { nativeFontName, radius, size as sizes, type } from '@/constants/theme';
@@ -17,6 +19,8 @@ type ButtonProps = {
   fullWidth?: boolean;
   accessibilityLabel?: string;
 };
+
+const FULL_WIDTH_TEXT = [frame({ maxWidth: 10000, alignment: 'center' }), fillMaxWidth()];
 
 const HEIGHT = { small: sizes.touchTarget, medium: sizes.button, large: sizes.buttonLarge };
 
@@ -70,6 +74,8 @@ export function Button({
             backgroundColor: fill,
           }}>
           <UIText
+            // A full-width label fills the button, so that its text is centered.
+            modifiers={fullWidth ? FULL_WIDTH_TEXT : undefined}
             textStyle={{
               fontFamily: nativeFontName(fonts.bold),
               fontSize: size === 'small' ? 16 : type.button.size,
