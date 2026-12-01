@@ -123,20 +123,67 @@ export const join = mutation({
   },
 });
 
-// Returns null when the household does not exist (for example after it was deleted), or
-// when the member is not in it.
-export const get = query({
-  args: { secretId: v.string(), memberSecretId: v.string() },
+/**
+ * All households that this member is in, oldest first, with their member names.
+ * The device keeps only its current household ID; this list comes from the memberships.
+ * See docs/decisions/2026-12-01-several-households-per-device.md
+ */
+export const listMine = query({
+  args: { memberSecretId: v.string() },
   returns: v.union(
     v.null(),
-    v.object({ inviteCode: v.string(), memberNames: v.array(v.string()) }),
+    v.array(
+      v.object({
+        householdId: v.string(),
+        inviteCode: v.string(),
+        memberNames: v.array(v.string()),
+      }),
+    ),
   ),
+  handler: async (ctx, { memberSecretId }) => {
+    const member = await findMember(ctx, memberSecretId);
+    if (!member) return null;
+    const memberships = await ctx.db
+      .query('memberships')
+      .withIndex('by_member', (q) => q.eq('memberId', member._id))
+      .collect();
+    const households = [];
+    for (const membership of memberships) {
+      const household = await ctx.db.get(membership.householdId);
+      if (household) households.push(household);
+    }
+    households.sort((a, b) => a.createdAt - b.createdAt);
+    const result = [];
+    for (const household of households) {
+      result.push({
+        householdId: household.secretId,
+        inviteCode: household.inviteCode,
+        memberNames: await memberNames(ctx, household._id),
+      });
+    }
+    return result;
+  },
+});
+
+/**
+ * Removes this member from the household. When no member is left, the household and its
+ * items are deleted. See docs/decisions/2026-12-01-leave-household.md
+ */
+export const leave = mutation({
+  args: { secretId: v.string(), memberSecretId: v.string() },
+  returns: v.null(),
   handler: async (ctx, { secretId, memberSecretId }) => {
     const access = await findMemberHousehold(ctx, secretId, memberSecretId);
-    if (!access) return null;
-    return {
-      inviteCode: access.household.inviteCode,
-      memberNames: await memberNames(ctx, access.household._id),
-    };
+    if (!access) {
+      throw new ConvexError({ kind: 'notFound' });
+    }
+    const membership = await findMembership(ctx, access.household._id, access.member._id);
+    if (membership) await ctx.db.delete(membership._id);
+    const others = await ctx.db
+      .query('memberships')
+      .withIndex('by_household_member', (q) => q.eq('householdId', access.household._id))
+      .first();
+    if (!others) await deleteHousehold(ctx, access.household);
+    return null;
   },
 });

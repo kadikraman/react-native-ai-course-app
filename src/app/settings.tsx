@@ -1,7 +1,8 @@
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NameForm } from '@/components/name-form';
+import { HouseholdList } from '@/components/settings/household-list';
 import { JoinHouseholdForm } from '@/components/settings/join-household-form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -30,6 +31,31 @@ export default function SettingsScreen() {
   // that its result message is not lost.
   const ready = household.status === 'ready';
 
+  // See docs/decisions/2026-12-01-leave-household.md
+  function confirmLeave() {
+    if (household.status !== 'ready') return;
+    const others = household.memberNames.length > 1;
+    Alert.alert(
+      'Leave this household?',
+      others
+        ? 'The list stays for the other members. You can join again with the invite code.'
+        : 'You are the last member, so the household and its list are deleted.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Leave',
+          style: 'destructive',
+          onPress: () => {
+            household.leave().catch((error) => {
+              console.warn('Could not leave the household', error);
+              Alert.alert('Could not leave the household', 'Could not reach the server. Try again.');
+            });
+          },
+        },
+      ],
+    );
+  }
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top']}>
@@ -55,9 +81,25 @@ export default function SettingsScreen() {
             </View>
           ) : null}
 
+          {ready ? (
+            <View style={styles.section}>
+              <ThemedText type="smallBold" accessibilityRole="header">
+                Your households
+              </ThemedText>
+              <HouseholdList
+                households={household.households}
+                currentId={household.householdId}
+                onSelect={household.switchTo}
+              />
+              <ThemedText themeColor="textSecondary">
+                The Shopping list shows the current household.
+              </ThemedText>
+            </View>
+          ) : null}
+
           <View style={styles.section}>
             <ThemedText type="smallBold" accessibilityRole="header">
-              Your invite code
+              Invite code of the current household
             </ThemedText>
             <View style={[styles.codeBox, { backgroundColor: theme.backgroundElement }]}>
               {ready ? (
@@ -77,6 +119,15 @@ export default function SettingsScreen() {
             </ThemedText>
             {ready ? (
               <ThemedText>Members: {household.memberNames.join(', ')}</ThemedText>
+            ) : null}
+            {ready ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={confirmLeave}
+                hitSlop={Spacing.two}
+                style={styles.leave}>
+                <ThemedText style={{ color: theme.danger }}>Leave household</ThemedText>
+              </Pressable>
             ) : null}
           </View>
 
@@ -112,6 +163,10 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
     paddingVertical: Spacing.three,
     alignItems: 'center',
+  },
+  leave: {
+    alignSelf: 'flex-start',
+    paddingVertical: Spacing.two,
   },
   code: {
     fontVariant: ['tabular-nums'],
