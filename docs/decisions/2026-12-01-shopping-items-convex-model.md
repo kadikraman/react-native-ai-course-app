@@ -12,6 +12,8 @@ Convex has two tables:
 
 A household has one shopping list, so items link straight to the household. The app sorts the items as before: not ticked first, then newest first (see [Ticked items go to the bottom, new items go to the top](2026-12-01-shopping-list-order.md)). The item ID in the app is the Convex document ID, a string. This replaces [Shopping items are rows in one SQLite table](2026-12-01-shopping-item-data-model.md).
 
+(Changed by [Items record who added them and who ticked them](2026-12-01-item-attribution.md): items also store `addedBy` and `checkedBy`.)
+
 ## Context
 
 The list moves from the phone to Convex (see [Store household data in Convex](2026-12-01-household-data-convex.md)). Each function must find the household first, then only touch items of that household.

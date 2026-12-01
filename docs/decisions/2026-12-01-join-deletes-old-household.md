@@ -5,7 +5,7 @@ Plan: [003 Shared household shopping list](../plans/003-shared-household-list.md
 
 ## Decision
 
-Before a device joins a household, the app asks for confirmation. When the join succeeds, the `households.join` mutation deletes the device's old household and its items. Other devices in the old household then start a new, empty household.
+(Replaced by [A device can be in several households](2026-12-01-several-households-per-device.md).) Before a device joins a household, the app asks for confirmation. When the join succeeds, the `households.join` mutation deletes the device's old household and its items. Other devices in the old household then start a new, empty household.
 
 ## Context
 
