@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NameForm } from '@/components/name-form';
@@ -9,6 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useHousehold } from '@/hooks/use-household';
 import { useTheme } from '@/hooks/use-theme';
+import { confirmDestructive, notify } from '@/lib/confirm';
 
 // "K7QM4XTR" is shown as "K7QM-4XTR", so that it is easy to read out loud.
 function formatInviteCode(code: string) {
@@ -32,52 +33,38 @@ export default function SettingsScreen() {
   const ready = household.status === 'ready';
 
   // See docs/decisions/2026-12-01-leave-household.md
+  // On web, the dialogs come from confirm.web.ts. See docs/decisions/2026-12-01-web-confirm-dialogs.md
   function confirmLeave() {
     if (household.status !== 'ready') return;
     const others = household.memberNames.length > 1;
-    Alert.alert(
-      'Leave this household?',
-      others
+    confirmDestructive({
+      title: 'Leave this household?',
+      message: others
         ? 'The list stays for the other members. You can join again with the invite code.'
         : 'You are the last member, so the household and its list are deleted.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Leave',
-          style: 'destructive',
-          onPress: () => {
-            household.leave().catch((error) => {
-              console.warn('Could not leave the household', error);
-              Alert.alert('Could not leave the household', 'Could not reach the server. Try again.');
-            });
-          },
-        },
-      ],
-    );
+      confirmLabel: 'Leave',
+      onConfirm: () => {
+        household.leave().catch((error) => {
+          console.warn('Could not leave the household', error);
+          notify('Could not leave the household', 'Could not reach the server. Try again.');
+        });
+      },
+    });
   }
 
   function confirmDelete() {
     if (household.status !== 'ready') return;
-    Alert.alert(
-      'Delete household data?',
-      'This deletes the list for everyone in this household. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            household.deleteHousehold().catch((error) => {
-              console.warn('Could not delete the household', error);
-              Alert.alert(
-                'Could not delete the household',
-                'Could not reach the server. Try again.',
-              );
-            });
-          },
-        },
-      ],
-    );
+    confirmDestructive({
+      title: 'Delete household data?',
+      message: 'This deletes the list for everyone in this household. This cannot be undone.',
+      confirmLabel: 'Delete',
+      onConfirm: () => {
+        household.deleteHousehold().catch((error) => {
+          console.warn('Could not delete the household', error);
+          notify('Could not delete the household', 'Could not reach the server. Try again.');
+        });
+      },
+    });
   }
 
   return (
