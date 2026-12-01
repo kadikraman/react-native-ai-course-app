@@ -4,7 +4,14 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AddItemForm } from '@/components/shopping-list/add-item-form';
 import { ThemedText } from '@/components/themed-text';
+import { LiquidSphere } from '@/components/shopping-list/liquid-sphere';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Chip } from '@/components/ui/chip';
+import { InlineMessage } from '@/components/ui/inline-message';
+import { Spinner } from '@/components/ui/spinner';
+import { EmptyState } from '@/components/ui/states';
+import { TextField } from '@/components/ui/text-field';
 import { THEME_NAMES, themes } from '@/constants/theme';
 import { useAppearance } from '@/hooks/use-theme';
 
@@ -45,6 +52,24 @@ export function DevAppearanceSwitch() {
         <Button label="Disabled" disabled />
       </View>
       <AddItemForm onAdd={() => {}} />
+      <TextField placeholder="Your name" accessibilityLabel="Test field" />
+      <TextField placeholder="Invite code" accessibilityLabel="Test error field" error />
+      <InlineMessage kind="success" text="Your name is saved." />
+      <InlineMessage kind="error" text="No household has this code." />
+      <InlineMessage kind="neutral" text="You are already in this household." />
+      <View style={styles.row}>
+        <Chip label="Dinner ideas" icon="pot" selected onPress={() => {}} />
+        <Chip label="Kids" icon="sparkle" selected={false} onPress={() => {}} />
+      </View>
+      <View style={styles.row}>
+        <LiquidSphere ticked={2} total={5} celebration={0} />
+        <LiquidSphere ticked={0} total={0} celebration={0} loading />
+        <LiquidSphere ticked={2} total={5} celebration={0} compact size={44} />
+        <Spinner label="Loading" />
+      </View>
+      <Card style={{ padding: 8 }}>
+        <EmptyState icon="bag" title="Nothing on this list yet" />
+      </Card>
     </View>
   );
 }

@@ -13,6 +13,7 @@ import { getLiquidSphereEffect } from '@/components/shopping-list/liquid-sphere-
 import {
   DEFAULT_SPHERE_SIZE,
   type LiquidSphereProps,
+  innerSize,
   SphereFrame,
 } from '@/components/shopping-list/plain-sphere';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
@@ -26,7 +27,14 @@ function levelFor(ticked: number, total: number) {
   return MIN_LEVEL + (1 - MIN_LEVEL) * ratio;
 }
 
-export function LiquidSphere({ ticked, total, celebration, size = DEFAULT_SPHERE_SIZE }: LiquidSphereProps) {
+export function LiquidSphere({
+  ticked,
+  total,
+  celebration,
+  loading,
+  compact,
+  size = DEFAULT_SPHERE_SIZE,
+}: LiquidSphereProps) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
   const target = levelFor(ticked, total);
@@ -62,17 +70,16 @@ export function LiquidSphere({ ticked, total, celebration, size = DEFAULT_SPHERE
     if (celebration === playedCelebration.current) return;
     playedCelebration.current = celebration;
     if (reduceMotion) return;
-    bubbleBoost.value = withSequence(
-      withTiming(1, { duration: 200 }),
-      withTiming(0, { duration: 1800 })
-    );
+    bubbleBoost.set(withSequence(withTiming(1, { duration: 200 }), withTiming(0, { duration: 1800 })));
   }, [celebration, bubbleBoost, reduceMotion]);
 
-  const liquid = Array.from(Skia.Color(theme.accent));
-  const empty = Array.from(Skia.Color(theme.backgroundElement));
+  // See docs/decisions/2026-12-01-sphere-theme-colors.md
+  const liquid = Array.from(Skia.Color(theme.sphereLiquid));
+  const empty = Array.from(Skia.Color(theme.sphereEmpty));
+  const inner = innerSize(size, compact);
 
   const uniforms = useDerivedValue(() => ({
-    u_resolution: [size, size],
+    u_resolution: [inner, inner],
     u_time: time.value,
     u_bubbleTime: bubbleTime.value,
     u_level: level.value,
@@ -83,10 +90,10 @@ export function LiquidSphere({ ticked, total, celebration, size = DEFAULT_SPHERE
   }));
 
   const effect = getLiquidSphereEffect();
-  const circle = { width: size, height: size, borderRadius: size / 2 };
+  const circle = { width: inner, height: inner, borderRadius: inner / 2 };
 
   return (
-    <SphereFrame ticked={ticked} total={total} size={size}>
+    <SphereFrame ticked={ticked} total={total} size={size} loading={loading} compact={compact}>
       {effect ? (
         <Canvas style={circle}>
           <Fill>

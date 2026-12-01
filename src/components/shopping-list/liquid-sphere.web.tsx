@@ -22,7 +22,13 @@ export function LiquidSphere(props: LiquidSphereProps) {
   }, []);
 
   const plain = (
-    <SphereFrame ticked={props.ticked} total={props.total} size={props.size ?? DEFAULT_SPHERE_SIZE} />
+    <SphereFrame
+      ticked={props.ticked}
+      total={props.total}
+      size={props.size ?? DEFAULT_SPHERE_SIZE}
+      loading={props.loading}
+      compact={props.compact}
+    />
   );
   if (!mounted) return plain;
 

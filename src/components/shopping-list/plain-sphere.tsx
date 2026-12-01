@@ -1,73 +1,120 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useTheme } from '@/hooks/use-theme';
+import { size as sizes, sphereShadow } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-theme';
 
 export type LiquidSphereProps = {
   ticked: number;
   total: number;
   /** Goes up by one each time the last item gets ticked off. */
   celebration: number;
+  /** While the list loads: an empty sphere and "…" in the pill. */
+  loading?: boolean;
+  /** The 44 pt sphere of the compact header: a thinner ring and no pill. */
+  compact?: boolean;
+  /** The outer size, with the ring. */
   size?: number;
 };
 
-export const DEFAULT_SPHERE_SIZE = 140;
+export const DEFAULT_SPHERE_SIZE = sizes.sphere.phone;
 
-function labelFor(ticked: number, total: number) {
+function ringWidth(compact?: boolean) {
+  return compact ? 3 : sizes.sphereRing;
+}
+
+/** The size of the liquid circle inside the ring. */
+export function innerSize(size: number, compact?: boolean) {
+  return size - 2 * ringWidth(compact);
+}
+
+function labelFor(ticked: number, total: number, loading?: boolean) {
+  if (loading) return 'Loading the list';
   if (total === 0) return 'No items on the list';
-  return `${ticked} of ${total} ticked off`;
+  return `${ticked} of ${total} items done`;
 }
 
 type SphereFrameProps = {
   ticked: number;
   total: number;
   size: number;
+  loading?: boolean;
+  compact?: boolean;
   /** The drawing of the sphere. A plain circle when it is left out. */
   children?: ReactNode;
 };
 
 /**
- * The accessible frame of the sphere, with the count (for example "2/5") in the center.
+ * The accessible frame of the sphere: the ring, the highlight and the count pill.
  * Without children it draws a plain circle: when the shader does not compile, and on web
- * until CanvasKit loads.
+ * until CanvasKit loads. See docs/decisions/2026-12-01-sphere-theme-colors.md
  */
-export function SphereFrame({ ticked, total, size, children }: SphereFrameProps) {
-  const theme = useTheme();
-  const circle = { width: size, height: size, borderRadius: size / 2 };
+export function SphereFrame({ ticked, total, size, loading, compact, children }: SphereFrameProps) {
+  const { colors, fonts, scheme } = useAppearance();
+  const ring = ringWidth(compact);
+  const inner = innerSize(size, compact);
+  const outer = { width: size, height: size, borderRadius: size / 2 };
+  const circle = { width: inner, height: inner, borderRadius: inner / 2 };
 
   return (
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={labelFor(ticked, total)}
-      style={[styles.container, circle]}>
-      {children ?? (
+      accessibilityLabel={labelFor(ticked, total, loading)}
+      style={[
+        styles.ring,
+        outer,
+        { padding: ring, backgroundColor: colors.backgroundElement },
+        scheme === 'light' && !compact ? { boxShadow: sphereShadow } : null,
+      ]}>
+      <View style={[circle, styles.clip]}>
+        {loading ? null : children}
+        {loading || !children ? (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.sphereEmpty }]} />
+        ) : null}
+        {/* The soft highlight at the top left. */}
         <View
           style={[
-            circle,
-            { backgroundColor: theme.backgroundElement, borderColor: theme.accent },
-            styles.plain,
+            styles.highlight,
+            {
+              width: inner * 0.24,
+              height: inner * 0.16,
+              top: inner * 0.16,
+              left: inner * 0.2,
+              borderRadius: inner,
+            },
           ]}
         />
-      )}
-      {/* The parent's accessibility label already reads the count out. */}
-      <View style={styles.countLayer}>
-        <View style={[styles.countPill, { backgroundColor: theme.background }]}>
-          <Text style={[styles.countText, { color: theme.text }]}>
-            {ticked}/{total}
-          </Text>
-        </View>
       </View>
+      {compact ? null : (
+        // The parent's accessibility label already reads the count out.
+        <View style={styles.countLayer}>
+          <View style={[styles.countPill, { backgroundColor: colors.backgroundElement }]}>
+            <Text
+              style={[
+                styles.countText,
+                { color: colors.text, fontFamily: fonts.semibold, fontSize: size > 160 ? 15 : 13 },
+              ]}>
+              {loading ? '…' : `${ticked}/${total}`}
+            </Text>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  ring: {
     alignSelf: 'center',
   },
-  plain: {
-    borderWidth: 2,
+  clip: {
+    overflow: 'hidden',
+  },
+  highlight: {
+    position: 'absolute',
+    backgroundColor: 'rgba(255,255,255,0.28)',
+    transform: [{ rotate: '-35deg' }],
   },
   countLayer: {
     ...StyleSheet.absoluteFill,
@@ -77,13 +124,10 @@ const styles = StyleSheet.create({
   },
   countPill: {
     borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    opacity: 0.9,
+    paddingHorizontal: 11,
+    paddingVertical: 3,
   },
   countText: {
-    fontSize: 20,
-    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
 });
