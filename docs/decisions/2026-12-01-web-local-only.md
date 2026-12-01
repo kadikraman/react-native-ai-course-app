@@ -5,7 +5,7 @@ Plan: [005 Web support](../plans/005-web-support.md)
 
 ## Decision
 
-Plan 005 checks the web app on the user's dev server and with `npx expo export --platform web` and `npx expo serve`. It does not deploy the web app. The deploy rules in `AGENTS.md` (API routes only) stay as they are until a later plan.
+Plan 005 checks the web app on the user's dev server and with `npx expo export --platform web` and `npx expo serve`. It does not deploy the web app. The deploy rules in `AGENTS.md` (API routes only) stay as they are until a later plan. (The deploy part is replaced by [Deploy the whole web app](2026-12-01-deploy-whole-web-app.md).)
 
 ## Context
 

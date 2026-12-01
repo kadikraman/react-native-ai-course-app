@@ -53,19 +53,17 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Deploying
 
-Deploying means exporting only the API routes and uploading them to Expo Hosting. There they run at the production URL https://my-home-app.expo.app (for example, https://my-home-app.expo.app/api/hello).
+Deploying means exporting the whole web app, the screens and the API routes, and uploading it to Expo Hosting. There it runs at the production URL https://my-home-app.expo.app (for example, https://my-home-app.expo.app/ for the app and https://my-home-app.expo.app/api/hello for an API route).
 
 Run these two commands, in this order:
 
 ```bash
-npx expo export --platform web --api-only
+npx expo export --platform web
 eas deploy --prod --environment production
 ```
 
-- `npx expo export --platform web --api-only` exports only the API routes, with no web pages.
-- `eas deploy --prod --environment production` uploads them as the production deployment, and gives the API routes the environment variables from the `production` environment on EAS.
-
-For now, we never deploy the web side of the app. We deploy only the API routes.
+- `npx expo export --platform web` exports the web screens and the API routes to `dist/`.
+- `eas deploy --prod --environment production` uploads them as the production deployment, and gives the app the environment variables from the `production` environment on EAS.
 
 ## Conventions
 
