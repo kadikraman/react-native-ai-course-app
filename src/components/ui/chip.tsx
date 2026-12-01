@@ -22,6 +22,7 @@ export function Chip({ label, icon, selected, onPress }: ChipProps) {
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
+      accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,

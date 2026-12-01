@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IdeaCard } from '@/components/idea-jar/idea-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { StatusBarScrim } from '@/components/ui/status-bar-scrim';
 import { Chip } from '@/components/ui/chip';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { BottomTabInset, spacing } from '@/constants/theme';
@@ -50,6 +51,7 @@ export default function IdeaJarScreen() {
 
         <IdeaCard state={state} onAnother={() => selected && load(selected)} />
       </ScrollView>
+      <StatusBarScrim />
     </ThemedView>
   );
 }

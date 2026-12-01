@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { HouseholdSummary } from '@/components/household-provider';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 
 type HouseholdListProps = {
@@ -16,11 +16,11 @@ type HouseholdListProps = {
  * See docs/decisions/2026-12-01-switch-household-settings.md
  */
 export function HouseholdList({ households, currentId, onSelect }: HouseholdListProps) {
-  const theme = useTheme();
+  const colors = useTheme();
 
   return (
-    <View style={[styles.list, { backgroundColor: theme.backgroundElement }]}>
-      {households.map((household, index) => {
+    <View style={styles.list}>
+      {households.map((household) => {
         const current = household.householdId === currentId;
         const names = household.memberNames.join(', ');
         return (
@@ -31,16 +31,16 @@ export function HouseholdList({ households, currentId, onSelect }: HouseholdList
             accessibilityLabel={`Household with ${names}${current ? ', current' : ''}`}
             accessibilityHint={current ? undefined : 'Makes this the current household'}
             onPress={() => onSelect(household.householdId)}
-            style={({ pressed }) => [
+            style={({ pressed, hovered }) => [
               styles.row,
-              index > 0 && { borderTopColor: theme.backgroundSelected, ...styles.divider },
-              pressed && { backgroundColor: theme.backgroundSelected },
+              (current || pressed || hovered) && { backgroundColor: colors.backgroundSelected },
             ]}>
-            <View style={styles.text}>
-              <ThemedText numberOfLines={2}>{names}</ThemedText>
-            </View>
+            <Icon name="people" size={20} color={colors.textSecondary} />
+            <ThemedText type="body" numberOfLines={2} style={styles.text}>
+              {names}
+            </ThemedText>
             {current ? (
-              <ThemedText type="smallBold" style={{ color: theme.accent }}>
+              <ThemedText type="caption" weight={700} themeColor="accent">
                 Current
               </ThemedText>
             ) : null}
@@ -53,19 +53,16 @@ export function HouseholdList({ households, currentId, onSelect }: HouseholdList
 
 const styles = StyleSheet.create({
   list: {
-    borderRadius: Spacing.three,
-    overflow: 'hidden',
+    gap: 4,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    minHeight: 48,
-  },
-  divider: {
-    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    minHeight: 52,
+    borderRadius: 16,
   },
   text: {
     flex: 1,

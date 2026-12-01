@@ -1,8 +1,7 @@
 import { Button as UIButton, Host, Text as UIText } from '@expo/ui';
-import { fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers';
-import { frame } from '@expo/ui/swift-ui/modifiers';
 import { StyleSheet, View } from 'react-native';
 
+import { FULL_WIDTH_TEXT } from '@/components/ui/full-width-text';
 import { nativeFontName, radius, size as sizes, type } from '@/constants/theme';
 import { useAppearance } from '@/hooks/use-theme';
 
@@ -19,8 +18,6 @@ type ButtonProps = {
   fullWidth?: boolean;
   accessibilityLabel?: string;
 };
-
-const FULL_WIDTH_TEXT = [frame({ maxWidth: 10000, alignment: 'center' }), fillMaxWidth()];
 
 const HEIGHT = { small: sizes.touchTarget, medium: sizes.button, large: sizes.buttonLarge };
 
