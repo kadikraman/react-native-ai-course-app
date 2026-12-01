@@ -1,8 +1,25 @@
 import { isTopic, pickIdea, TOPICS } from '@/lib/ideas';
+import { clientKey, limitIdeasRequest } from '@/lib/ideas-rate-limit';
 
 // GET /api/ideas?topic=dinner|kids|seasonal&month=1-12&exclude=<idea id>
 // `month` is required for `seasonal`. `exclude` is the idea on screen, so the next one is different.
-export function GET(request: Request) {
+// Each request, also a bad one, counts against the rate limits. A refused request gets 429.
+export async function GET(request: Request) {
+  let limit;
+  try {
+    limit = await limitIdeasRequest(clientKey(request));
+  } catch (error) {
+    // Without the limiter, the route refuses the request instead of running without limits.
+    console.error('Rate limit check failed', error);
+    return Response.json({ error: 'Rate limit check failed' }, { status: 503 });
+  }
+  if (!limit.ok) {
+    return Response.json(
+      { error: 'Too many requests', retryAfterSeconds: limit.retryAfterSeconds },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    );
+  }
+
   const params = new URL(request.url).searchParams;
 
   const topic = params.get('topic');
