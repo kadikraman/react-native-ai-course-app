@@ -1,6 +1,6 @@
 # 005 Web support
 
-Status: in progress
+Status: done
 
 ## Done when
 
@@ -26,7 +26,7 @@ Scope: the name screen and the three tabs (Shopping, Idea jar, Settings), in a d
 - [x] 3. Add confirm dialogs on web. Add a confirm helper in `src/lib/` with a `.web.ts` version that uses `window.confirm` and `window.alert`, and use it in `src/app/settings.tsx` for "Leave household", "Delete household data" and their error messages. Evidence: in the browser, Cancel keeps the household, and OK leaves it. (Passed on 2026-12-01: Cancel keeps the household, OK leaves it. The phone still shows its native alert.)
 - [x] 4. Add a Remove button on web. On web, each row in `src/components/shopping-list/shopping-list-item.tsx` shows a Remove button at its right end and has no swipe. The phone keeps the swipe. Evidence: in the browser, add, tick and remove an item. In Expo Go on the phone, the swipe still shows Remove. (Passed on 2026-12-01: Remove deletes only its item. The swipe still shows Remove in the iOS Simulator.)
 - [x] 5. Check the forms and the Idea jar on web. In the add item, name and join forms, the Enter key submits and the field clears. The Idea jar gets ideas from `/api/ideas`. Evidence: each action works in the browser, and very fast presses in the Idea jar show the wait time from a 429. (Passed on 2026-12-01: Enter submits the add item, name and join forms. The Idea jar shows an idea, and a 429 shows "Too many ideas. Try again in 1 second.")
-- [x] 6. Run the "done when" check with the browser and the phone. Then run `npx expo export --platform web` and `npx expo serve`, and repeat the browser part on the exported build. Evidence: browser screenshots, and the user's check on the phone. (Passed on 2026-12-01 with the iOS Simulator in place of the phone: join, add, tick and remove sync both ways, on the dev server and on the exported build served on port 8082. A check on a physical phone is still open.)
+- [x] 6. Run the "done when" check with the browser and the phone. Then run `npx expo export --platform web` and `npx expo serve`, and repeat the browser part on the exported build. Evidence: browser screenshots, and the user's check on the phone. (Passed on 2026-12-01 with the iOS Simulator in place of the phone: join, add, tick and remove sync both ways, on the dev server and on the exported build served on port 8082. The user checked the sphere, the swipe and the native alert on a physical phone in Expo Go.)
 
 ## Risks
 
