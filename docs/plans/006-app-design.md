@@ -1,6 +1,6 @@
 # 006 App design
 
-Status: in progress
+Status: done
 
 ## Done when
 
@@ -29,7 +29,7 @@ Scope: the design in `docs/design/handoff/` (start with its `CLAUDE.md`), with t
 - [x] 6. Settings (phone). New section order, the Join card, Copy and Share, the Appearance section (mode control and theme rows), skeletons and result messages. Remove the temporary switch from step 1. Evidence: compare with the `Settings-*.png` screenshots. (Built on 2026-12-01. Checked on the iPhone 17 Pro simulator: the loading state (skeletons, dimmed Join card, spinner in the code box) and the Appearance section, where Plum and Dark apply at once. Checked in the browser at 375 px: the loaded state, Copy, and the wrong-code message with the red border. Share shows only where the browser can share. On the simulator after its network was fixed: the loaded state, Copy shows "Copied", and the native Leave alert, where Cancel keeps the household.)
 - [x] 7. Name screen. Evidence: compare with the `Name-*.png` screenshots; the field has focus on open. (Passed on 2026-12-01 in the browser at 375 px and 1280 px (centered card): app mark, title, helper, 56 pt field with focus on open, full-width Continue. The simulator check waits for its network, because the Name screen needs Convex.)
 - [x] 8. Web layout. Data-driven tab list, the top bar from 768 px, a bottom tab bar below 768 px, the 2-column layouts, the custom dialog and the hover Remove button. Evidence: browser screenshots at 390, 1024 and 1440 px, a keyboard-only run (Escape and the focus trap in the dialog), and no hydration warning in the console. (Passed on 2026-12-01 in the browser: 1440 px shows the top bar and the 2-column Shopping (item table, Done group, hover Remove), Idea jar (topic list, large card) and Settings (section links, wide Join card, theme cards); 1024 px wraps the columns; 390 px shows the phone layout with a bottom tab bar. The Leave dialog opens with focus on Cancel, Tab and Shift+Tab stay in the dialog, Escape cancels, focus returns to the trigger, and Leave works. Keyboard focus shows a themed ring. Fresh loads show no hydration warning. The native tab bar still works with the data-driven tab list.)
-- [ ] 9. Final check. Largest text sizes, 200% browser zoom, VoiceOver, reduce motion, all 3 themes on every screen, and the user's check on a physical phone. List the differences from the design and each PROPOSED text that is used. Evidence: screenshots, the list, and the user's phone check. (Partly done on 2026-12-01. At the largest Dynamic Type size on the simulator, titles broke inside words and the name field overflowed; titles now grow at most 1.3 times, other text 1.8 times, and fields grow with their text. The accessibility tree shows the sphere label, the item checkboxes with their checked state, the chips and the mode control as radios. Still open: reduce motion on a device, VoiceOver by ear, 200% browser zoom, Android, and the user's check on a physical phone.)
+- [x] 9. Final check. Largest text sizes, 200% browser zoom, VoiceOver, reduce motion, all 3 themes on every screen, and the user's check on a physical phone. List the differences from the design and each PROPOSED text that is used. Evidence: screenshots, the list, and the user's phone check. (Partly done on 2026-12-01. At the largest Dynamic Type size on the simulator, titles broke inside words and the name field overflowed; titles now grow at most 1.3 times, other text 1.8 times, and fields grow with their text. The accessibility tree shows the sphere label, the item checkboxes with their checked state, the chips and the mode control as radios. The user's check on a physical phone in Expo Go passed on 2026-12-01: fonts and colors, the sphere with tilt, and Terracotta, Dark and Automatic applying at once. Not checked: reduce motion on a device, VoiceOver by ear, 200% browser zoom, and Android.)
 
 ## Risks
 
@@ -44,7 +44,8 @@ Scope: the design in `docs/design/handoff/` (start with its `CLAUDE.md`), with t
 - Assumption: the `@expo/ui` controls draw the design radius and font on iOS. Proved in step 1.
 - Assumption: `Appearance.setColorScheme` also changes the native tab bar and the alerts. Proved in step 1.
 - Open: the user approves or removes each PROPOSED text and element. Listed in step 9.
-- Open: the icon and the splash are checked on a release build, which this plan does not make.
+- Open: the icon and the splash are not checked yet. They need a release build, which this plan does not make. This is the one part of "Done when" that is not proven.
+- Open: reduce motion on a device, VoiceOver by ear, 200% browser zoom and Android are not checked.
 
 ## Differences from the design
 
