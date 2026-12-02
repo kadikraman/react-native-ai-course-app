@@ -8,6 +8,9 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
+      "env": {
+        "APP_VARIANT": "development"
+      },
       "android": {
         "resourceClass": "large"
       }
@@ -15,6 +18,9 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
+      "env": {
+        "APP_VARIANT": "preview"
+      },
       "android": {
         "resourceClass": "large"
       }
@@ -22,6 +28,9 @@
     "production": {
       "autoIncrement": true,
       "environment": "production",
+      "env": {
+        "APP_VARIANT": "production"
+      },
       "android": {
         "resourceClass": "large"
       }
