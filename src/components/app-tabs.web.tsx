@@ -1,15 +1,17 @@
 import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
-import { useState } from 'react';
-import { Pressable, type PressableProps, StyleSheet, View } from 'react-native';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { type LayoutChangeEvent, Pressable, type PressableProps, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { AppMark } from '@/components/ui/app-mark';
 import { WebDialogHost } from '@/components/web-dialog-host';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { FEATURES } from '@/constants/features';
-import { cardShadow } from '@/constants/theme';
+import { cardShadow, motion } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useHousehold } from '@/hooks/use-household';
+import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useAppearance } from '@/hooks/use-theme';
 
 /**
@@ -52,8 +54,56 @@ export default function AppTabs() {
   );
 }
 
+type LinkBox = { x: number; y: number; width: number; height: number };
+type UnderlineApi = { report: (name: string, box: LinkBox) => void; setActive: (name: string) => void };
+
+// The links report where their text sits, so that one underline can slide between them.
+const UnderlineContext = createContext<UnderlineApi>({ report: () => {}, setActive: () => {} });
+
 function TopBar({ children, ...props }: { children: React.ReactNode }) {
   const { colors } = useAppearance();
+  const reduceMotion = useReduceMotion();
+  const [boxes, setBoxes] = useState<Record<string, LinkBox>>({});
+  const [active, setActive] = useState<string | null>(null);
+
+  const left = useSharedValue(0);
+  const width = useSharedValue(0);
+  const top = useSharedValue(0);
+  const placed = useRef(false);
+
+  const api = useMemo<UnderlineApi>(
+    () => ({
+      report: (name, box) =>
+        setBoxes((current) => {
+          const old = current[name];
+          if (old && old.x === box.x && old.y === box.y && old.width === box.width && old.height === box.height) {
+            return current;
+          }
+          return { ...current, [name]: box };
+        }),
+      setActive,
+    }),
+    [],
+  );
+
+  // The underline moves to the active link: 200 ms ease-out, or at once with reduce motion
+  // and on the first paint. See docs/design/handoff/docs/accessibility-and-motion.md
+  const target = active ? boxes[active] : undefined;
+  useEffect(() => {
+    if (!target) return;
+    const animate = placed.current && !reduceMotion;
+    const timing = { duration: motion.standardMs, easing: Easing.out(Easing.cubic) };
+    left.set(animate ? withTiming(target.x, timing) : target.x);
+    width.set(animate ? withTiming(target.width, timing) : target.width);
+    top.set(target.y + target.height - UNDERLINE);
+    placed.current = true;
+  }, [target, reduceMotion, left, width, top]);
+
+  const underlineStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: left.get() }, { translateY: top.get() }],
+    width: width.get(),
+  }));
+
   return (
     <View
       {...props}
@@ -65,23 +115,64 @@ function TopBar({ children, ...props }: { children: React.ReactNode }) {
           My Home
         </ThemedText>
       </View>
-      <View style={styles.links}>{children}</View>
+      <UnderlineContext.Provider value={api}>
+        <View style={styles.links}>
+          {children}
+          {target ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.underline, { backgroundColor: colors.accent }, underlineStyle]}
+            />
+          ) : null}
+        </View>
+      </UnderlineContext.Provider>
       <HouseholdMenu />
     </View>
   );
 }
 
+const UNDERLINE = 2.5;
+
 function TopLink({ children, isFocused, ...props }: TabTriggerSlotProps) {
   const { colors } = useAppearance();
+  const { report, setActive } = useContext(UnderlineContext);
+  const name = String(children);
+  const link = useRef({ x: 0, y: 0 });
+  const text = useRef<LinkBox | null>(null);
+
+  useEffect(() => {
+    if (isFocused) setActive(name);
+  }, [isFocused, name, setActive]);
+
+  function send() {
+    if (!text.current) return;
+    report(name, {
+      x: link.current.x + text.current.x,
+      y: link.current.y + text.current.y,
+      width: text.current.width,
+      height: text.current.height,
+    });
+  }
+
   return (
     // The slot's `ref` type from expo-router/ui does not match Pressable's ref type.
     <Pressable
       {...(props as PressableProps)}
+      onLayout={(event: LayoutChangeEvent) => {
+        link.current = event.nativeEvent.layout;
+        send();
+      }}
       style={({ hovered }) => [styles.link, hovered && !isFocused && { backgroundColor: colors.backgroundSelected }]}>
-      <View style={[styles.linkInner, isFocused && { borderBottomColor: colors.accent }]}>
+      <View
+        style={styles.linkInner}
+        onLayout={(event: LayoutChangeEvent) => {
+          text.current = event.nativeEvent.layout;
+          send();
+        }}>
+        {/* One weight for every link, so that the bar does not shift when the page changes. */}
         <ThemedText
           type="secondary"
-          weight={isFocused ? 700 : 500}
+          weight={600}
           themeColor={isFocused ? 'text' : 'textSecondary'}
           style={styles.linkText}>
           {children}
@@ -216,9 +307,15 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   linkInner: {
-    borderBottomWidth: 2.5,
-    borderBottomColor: 'transparent',
-    paddingVertical: 4,
+    paddingTop: 4,
+    paddingBottom: 4 + UNDERLINE,
+  },
+  underline: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    height: UNDERLINE,
+    borderRadius: UNDERLINE,
   },
   linkText: {
     fontSize: 16,

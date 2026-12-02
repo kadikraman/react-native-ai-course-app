@@ -205,7 +205,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sphere: {
-    alignSelf: 'flex-start',
+    // Centered in the left column, in line with the add row below it.
+    alignSelf: 'center',
     marginVertical: 44,
   },
   tableCard: {
