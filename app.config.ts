@@ -125,6 +125,15 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  // EAS Update, values from `eas update:configure`. See docs/decisions/2026-12-02-eas-update.md.
+  // The appVersion policy: an update reaches only builds with the same `version`.
+  // Raise `version` after each native change, so old builds do not get JS they cannot run.
+  updates: {
+    url: 'https://u.expo.dev/80020964-c476-4e6d-a7d1-1fc9f77a6bd4',
+  },
+  runtimeVersion: {
+    policy: 'appVersion',
+  },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
