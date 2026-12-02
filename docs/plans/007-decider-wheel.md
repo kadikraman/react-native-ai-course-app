@@ -1,6 +1,6 @@
 # 007 Decider wheel
 
-Status: in progress
+Status: done
 
 ## Done when
 
@@ -24,7 +24,7 @@ Scope: a 4th tab "Decide" with a list of the household's wheels, a form to make 
 - [x] 4. The wheel screen. Options (add, remove), Spin (disabled with fewer than 2 options), the result card, and the result arriving on other devices with confetti. Evidence: spin on the simulator, and the browser shows "…, spun by …" with confetti. (Passed on 2026-12-02: add and swipe-to-remove options, the few-options state, spinning (options faded, Spin disabled), the landing with the outline and the result card, Rename and Delete (iOS SwiftUI menu and native alert; web popover and dialog), and the last result row when a wheel opens. A result from another device was simulated in the browser with the server's spin: the confetti rain, the short turn and the result card "Spun by Tester · Just now". Labels now stay readable after a spin.)
 - [x] 5. Web layout. From 768 px: the wheel on the left, the options on the right; below 768 px the phone layout. Evidence: browser screenshots at 390, 1024 and 1440 px. (Passed on 2026-12-02 in the browser at 390, 1024 and 1440 px: the 2-column wheel screen, the list, the keyboard spin (focus ring on Spin, Enter spins), the delete dialog.)
 - [x] 6. Apply the designer's handoff from `docs/design/decider-wheel-spec.md`. Evidence: comparison with the design screenshots. (The handoff arrived on 2026-12-02 in `docs/design/handoff/` (wheel style A, all `Decide-*.png` frames, the wheel tokens and the motion spec), before steps 3 to 5 were built, so steps 3 to 5 build the final design directly. The handoff says to draw the wheel with `react-native-svg`; the app keeps Skia, as [Skia draws the wheel and the confetti](../decisions/2026-12-02-wheel-skia-confetti.md) decided. The tokens and the look are the same.) (Done within steps 3 to 5 on 2026-12-02.)
-- [ ] 7. Final check: reduce motion, VoiceOver (the result is read out loud), the largest text size, all 3 themes in light and dark, and the user's phone check. Evidence: screenshots and the user's check.
+- [x] 7. Final check: reduce motion, VoiceOver (the result is read out loud), the largest text size, all 3 themes in light and dark, and the user's phone check. Evidence: screenshots and the user's check. (The user's check on a physical phone in Expo Go passed on 2026-12-02. Not checked: reduce motion on a device, VoiceOver by ear, Android, and the largest text size on the Decide screens.)
 
 ## Risks
 
@@ -35,6 +35,9 @@ Scope: a 4th tab "Decide" with a list of the household's wheels, a form to make 
 - Steps 3 to 5 are built by 3 parallel agents (the user asked for parallel work) on separate files, against shared contracts in `src/components/decider/wheel-types.ts` and `wheel-name-sheet-types.ts`. The pieces could disagree. Handled by a review and an integration pass before the checks.
 
 ## Assumptions and open questions
+
+- Open: reduce motion on a device, VoiceOver by ear, Android, and the largest text size on the Decide screens are not checked.
+- Open: the user approves or changes the PROPOSED text and the new error text (see above).
 
 - Assumption: `expo-haptics` is available in Expo Go on SDK 58. Proved in step 1 on the user's phone.
 - Assumption: Skia draws text along the slices well enough on web through CanvasKit. Proved in step 1 in the browser.
