@@ -1,0 +1,29 @@
+# Deploys on every push to main, in this order:
+# 1. The Convex functions to the production deployment. `npx convex deploy` uses
+#    CONVEX_DEPLOY_KEY from the production EAS environment.
+# 2. The web app and the API routes to Expo Hosting (https://my-home-app.expo.app).
+#    The deploy job runs the web export and `eas deploy --prod` with the production environment.
+# See AGENTS.md "Deploying" and docs/decisions/2026-12-02-deploy-workflow.md.
+name: Deploy
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  deploy_convex:
+    name: Deploy Convex functions
+    environment: production
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Deploy Convex functions to production
+        run: npx convex deploy
+
+  deploy_web:
+    name: Deploy web app and API routes
+    needs: [deploy_convex]
+    type: deploy
+    environment: production
+    params:
+      prod: true
