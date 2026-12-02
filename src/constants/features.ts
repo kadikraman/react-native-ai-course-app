@@ -7,7 +7,7 @@ import type { IconName } from '@/components/ui/icon';
  */
 export const FEATURES = [
   { name: 'index', href: '/', label: 'Shopping', icon: 'house', sf: 'house', md: 'home' },
-  { name: 'idea-jar', href: '/idea-jar', label: 'Idea jar', icon: 'lightbulb', sf: 'lightbulb', md: 'lightbulb' },
+  { name: 'idea-jar', href: '/idea-jar', label: 'Ideas', icon: 'lightbulb', sf: 'lightbulb', md: 'lightbulb' },
   { name: 'decide', href: '/decide', label: 'Decide', icon: 'dice', sf: 'die.face.5', md: 'casino' },
   { name: 'settings', href: '/settings', label: 'Settings', icon: 'gear', sf: 'gearshape', md: 'settings' },
 ] as const satisfies readonly {

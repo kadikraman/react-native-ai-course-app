@@ -20,8 +20,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { BottomTabInset, size, spacing } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
-import { type ShoppingItem, ticksOffLastItem, useShoppingList } from '@/hooks/use-shopping-list';
 import { useHousehold } from '@/hooks/use-household';
+import { type ShoppingItem, ticksOffLastItem, useShoppingList } from '@/hooks/use-shopping-list';
 import { useTheme } from '@/hooks/use-theme';
 
 // The compact bar of a scrolled list: "Shopping list", the count and a 44 pt sphere.

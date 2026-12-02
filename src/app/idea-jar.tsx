@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IdeaCard } from '@/components/idea-jar/idea-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { StatusBarScrim } from '@/components/ui/status-bar-scrim';
 import { Chip } from '@/components/ui/chip';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { StatusBarScrim } from '@/components/ui/status-bar-scrim';
 import { WebColumns } from '@/components/web-columns';
 import { BottomTabInset, spacing } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -37,7 +37,7 @@ export default function IdeaJarScreen() {
             <View style={styles.wideLeft}>
               <View style={styles.wideHeader}>
                 <ThemedText type="titleDesktop" accessibilityRole="header" style={styles.flex}>
-                  Idea jar
+                  Ideas
                 </ThemedText>
                 <View style={[styles.jar, styles.jarLarge, { backgroundColor: colors.backgroundSelected }]}>
                   <Icon name="jar" size={26} color={colors.accent} />
@@ -68,7 +68,7 @@ export default function IdeaJarScreen() {
         contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm }]}>
         <View style={styles.header}>
           <ThemedText type="titlePhone" accessibilityRole="header" style={styles.flex}>
-            Idea jar
+            Ideas
           </ThemedText>
           <View style={[styles.jar, { backgroundColor: colors.backgroundSelected }]}>
             <Icon name="jar" size={22} color={colors.accent} />
