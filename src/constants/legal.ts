@@ -8,8 +8,7 @@ export const APP_NAME = 'My Home';
 /** An individual developer. See docs/decisions/2026-12-02-developer-individual.md */
 export const DEVELOPER_NAME = 'Kadi Kraman';
 
-// TODO before store submission: replace with the real address
-export const SUPPORT_EMAIL = 'support@example.com';
+export const SUPPORT_EMAIL = 'my-home-app@kadi.dev';
 
 export const EFFECTIVE_DATE = '2 December 2026';
 
