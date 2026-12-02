@@ -28,6 +28,7 @@ import AppTabs from '@/components/app-tabs';
 import { AppearanceProvider } from '@/components/appearance-provider';
 import { HouseholdGate } from '@/components/household-gate';
 import { HouseholdProvider } from '@/components/household-provider';
+import { ShoppingWidgetSync } from '@/components/shopping-widget-sync';
 import { useAppearance } from '@/hooks/use-theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -66,6 +67,7 @@ export default function RootLayout() {
     <ConvexProvider client={convex}>
       <AppearanceProvider>
         <HouseholdProvider>
+          <ShoppingWidgetSync />
           <GestureHandlerRootView style={{ flex: 1 }}>
             <Themed fontsReady={fontsReady}>
               <HouseholdGate>

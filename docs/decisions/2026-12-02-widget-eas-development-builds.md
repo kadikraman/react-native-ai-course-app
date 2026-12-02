@@ -5,7 +5,7 @@ Plan: [008 Shopping list widget](../plans/008-shopping-widget.md)
 
 ## Decision
 
-The widget is checked on the user's iPhone and Android phone in development builds made with `eas build --profile development`. The rest of the app keeps working in Expo Go, where the widget code does nothing.
+The widget is checked on the user's iPhone and Android phone in development builds made with `eas build --profile development`. The rest of the app keeps working in Expo Go, where the widget code does nothing. (Replaced by [Check the widget in local development builds](2026-12-02-widget-local-development-builds.md).)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 008 Shopping list widget
 
-Status: planned
+Status: in progress
 
 ## Done when
 
@@ -20,18 +20,20 @@ Scope: one small widget on iOS (`systemSmall`) and one on Android (2x2). It show
 
 ## Steps
 
-- [ ] 1. Prove the widget on both phones. Install `expo-widgets` with `npx expo install`. Add its config plugin with one widget, `ShoppingLeft`, with `initialLayout` for each platform. Add the widget layouts in `src/widgets/` (a SwiftUI layout for iOS and a Jetpack Compose layout for Android). Add a temporary button that sends a test number with `updateSnapshot`. Make an EAS development build for each platform. Evidence: the user adds the widget on both phones and sees the number change after each tap on the test button, and a tap on the widget opens the app. This also proves the app group signing on EAS.
-- [ ] 2. Sync the real count. Add `src/lib/shopping-widget.ts`, which does nothing on web (a `.web.ts` file) and in Expo Go (no native module). Add a `ShoppingWidgetSync` component inside `HouseholdProvider` in `src/app/_layout.tsx` that sends the count only when it changes. Remove the test button. Evidence: on the user's phones, add and tick items and go to the home screen; a change from a second device shows on the widget the next time the app is open. The app still opens in Expo Go on the simulator, and the web build still works.
+- [ ] 1. Prove the widget on both phones. Install `expo-widgets` with `npx expo install`. Add its config plugin with one widget, `ShoppingLeft`, with `initialLayout` for each platform. Add the widget layouts in `src/widgets/` (a SwiftUI layout for iOS and a Jetpack Compose layout for Android). Add a temporary button that sends a test number with `updateSnapshot`. Make a local development build for each platform with `npx expo run:ios` and `npx expo run:android` (the user runs them; see [Check the widget in local development builds](../decisions/2026-12-02-widget-local-development-builds.md)). Evidence: the user adds the widget on both phones and sees the number change after each tap on the test button, and a tap on the widget opens the app. This also proves the app group signing on EAS. (Built on 2026-12-02, together with step 2, because the user asked for parallel work: the real count replaces the test button, so there is no test button. `expo-widgets` 58.0.31 is installed and configured in the app config (now `app.config.ts`, see [Three app variants](../decisions/2026-12-02-app-variants.md)). `@expo/ui` went to 58.1.0, because `expo-widgets` brought its own copy of 58.1.0 and a native build can have only one. The layouts are `src/widgets/shopping-left-widget.ios.tsx` (SwiftUI) and `src/widgets/shopping-left-widget.android.tsx` (Compose), with the props in `src/widgets/shopping-left-types.ts`. Checked: `npx tsc --noEmit`, and `npx expo export` for iOS, Android and web. An EAS development build was started and then canceled, because the user wants to test with local builds. The EAS try showed that the widget extension `com.expokadi.my-home-app.ExpoWidgetsTarget` needs its own provisioning profile, which EAS cannot make in non-interactive mode. Not checked yet: the user's check on both phones.)
+- [ ] 2. Sync the real count. Add `src/lib/shopping-widget.ts`, which does nothing on web (a `.web.ts` file) and in Expo Go (no native module). Add a `ShoppingWidgetSync` component inside `HouseholdProvider` in `src/app/_layout.tsx` that sends the count only when it changes. Remove the test button. Evidence: on the user's phones, add and tick items and go to the home screen; a change from a second device shows on the widget the next time the app is open. The app still opens in Expo Go on the simulator, and the web build still works. (Built on 2026-12-02: `src/lib/shopping-widget.ts` checks for the `ExpoWidgets` native module before it loads the widget, and does nothing on web. The web file is `src/widgets/shopping-left-widget.tsx`, a no-op, not a `.web.ts` file of the lib. `src/components/shopping-widget-sync.tsx` is mounted in `src/app/_layout.tsx`. It also sends the latest count when the app goes to the background, and it sends the light and dark colors of the chosen theme. The web export passes. Not checked yet: Expo Go on the simulator, and the user's check on both phones.)
 - [ ] 3. States and look. No household yet ("Open My Home"), 1 item ("1 item left"), 0 items ("All done"), a household switch, and leaving a household. Light and dark mode on both platforms, and the tinted mode on iOS 18 and later. Colors come from the app's theme values, written inside the widget function. Evidence: the user's check on both phones, with photos or screenshots of each state.
 - [ ] 4. Final check. Lint, `npx tsc --noEmit`, and `npx expo-doctor`. Evidence: the "Done when" check on both phones.
 
 ## Risks
 
-- EAS cannot sign the widget extension or the app group. Handled in step 1.
+- Xcode cannot sign the widget extension or the app group on the user's team. Handled in step 1.
 - Code in a widget function uses a value from outside the function and fails at runtime. Handled in step 1, which runs the real layout on both phones.
 - Importing `expo-widgets` breaks the app in Expo Go or on web. Handled in step 2 with a guarded module and a `.web.ts` file.
 - The count is old when someone else changes the list while the app is closed. Accepted by the user; the count corrects itself the next time the app opens.
 - The widget shows a household that this device left. Handled in step 3.
+- A dev server that was running when `expo-widgets` was installed caches the widget file without the `'widget'` transform. The app then fails on open with "The 2nd argument cannot be cast to type String" in `createWidget`. This happened on 2026-12-02 in the iOS development build: the bytecode bundle came from Metro's cache, made by the `npx expo run:ios` dev server that started before the install. Fix: restart the dev server with `npx expo start --clear`.
+- A `null` in the widget props makes the iOS app fail on open with "Exception in HostFunction". On iOS, `expo-widgets` saves the props in `UserDefaults`, which cannot store `NSNull` (the simulator log says "Attempt to set a non-property-list object"). Found on 2026-12-02: the props now use `hasHousehold: boolean` and a `remaining` number, never `null`.
 
 ## Assumptions and open questions
 
@@ -46,4 +48,4 @@ Scope: one small widget on iOS (`systemSmall`) and one on Android (2x2). It show
 - [The widget is on iOS and Android](../decisions/2026-12-02-widget-ios-and-android.md)
 - [The widget shows the count and a label](../decisions/2026-12-02-widget-count-and-label.md)
 - [The widget shows the current household](../decisions/2026-12-02-widget-current-household.md)
-- [Check the widget in EAS development builds](../decisions/2026-12-02-widget-eas-development-builds.md)
+- [Check the widget in local development builds](../decisions/2026-12-02-widget-local-development-builds.md) (replaces [Check the widget in EAS development builds](../decisions/2026-12-02-widget-eas-development-builds.md))
