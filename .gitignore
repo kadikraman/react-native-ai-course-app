@@ -33,6 +33,10 @@ yarn-error.*
 # local env files
 .env*.local
 
+# Agentic workflows: session details and agent output (see .eas/agents)
+.env.eas-simulator
+agent-output/
+
 # typescript
 *.tsbuildinfo
 

@@ -27,6 +27,21 @@
       },
       "channel": "preview"
     },
+    "agent": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": {
+        "APP_VARIANT": "preview"
+      },
+      "ios": {
+        "simulator": true
+      },
+      "android": {
+        "buildType": "apk",
+        "resourceClass": "large"
+      },
+      "channel": "preview"
+    },
     "production": {
       "autoIncrement": true,
       "environment": "production",

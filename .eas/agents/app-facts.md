@@ -1,0 +1,3 @@
+- On the first open, the app shows a screen "What is your name?". Type the name "Agent" and continue. Then the Shopping list opens.
+- The app uses the preview Convex deployment. The data that you add is real data in that deployment.
+- In Settings, do not leave the household, and do not join another household.
