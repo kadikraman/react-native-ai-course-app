@@ -48,3 +48,6 @@ example
 
 # Skia for web: copied from canvaskit-wasm by the postinstall script
 public/canvaskit.wasm
+
+# Demo household secrets for marketing screenshots (see scripts/seed-demo-household.mjs)
+marketing/*.local.json
