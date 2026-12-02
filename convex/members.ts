@@ -1,6 +1,7 @@
 import { ConvexError, v } from 'convex/values';
 
 import { mutation, query } from './_generated/server';
+import { deleteHousehold } from './households';
 import { addMembership, findHousehold, findMember } from './lib/access';
 import { isHouseholdId, MEMBER_NAME_MAX_LENGTH } from './lib/formats';
 
@@ -37,6 +38,37 @@ export const register = mutation({
       const household = await findHousehold(ctx, householdId);
       if (household) await addMembership(ctx, household._id, memberId);
     }
+    return null;
+  },
+});
+
+/**
+ * "Delete my data": deletes the member (with its name) and all its memberships. Each household
+ * where it was the last member is deleted with its items and wheels. In households that other
+ * members still use, the items and wheel options that it added stay, and the lists show
+ * "a former member" for it. See docs/decisions/2026-12-02-delete-my-data.md
+ */
+export const remove = mutation({
+  args: { memberSecretId: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { memberSecretId }) => {
+    const member = await findMember(ctx, memberSecretId);
+    if (!member) return null;
+    const memberships = await ctx.db
+      .query('memberships')
+      .withIndex('by_member', (q) => q.eq('memberId', member._id))
+      .collect();
+    for (const membership of memberships) {
+      await ctx.db.delete(membership._id);
+      const others = await ctx.db
+        .query('memberships')
+        .withIndex('by_household_member', (q) => q.eq('householdId', membership.householdId))
+        .first();
+      if (others) continue;
+      const household = await ctx.db.get(membership.householdId);
+      if (household) await deleteHousehold(ctx, household);
+    }
+    await ctx.db.delete(member._id);
     return null;
   },
 });

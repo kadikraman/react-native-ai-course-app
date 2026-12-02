@@ -36,3 +36,9 @@ export async function loadMemberSecretId() {
   await AsyncStorage.setItem(MEMBER_ID_KEY, id);
   return id;
 }
+
+// "Delete my data": the device forgets its member, its current household and its device ID.
+// The next member ID is new, so the deleted member cannot be found from this device.
+export function forgetAllHouseholdData() {
+  return AsyncStorage.multiRemove([HOUSEHOLD_ID_KEY, DEVICE_ID_KEY, MEMBER_ID_KEY]);
+}

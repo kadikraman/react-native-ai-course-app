@@ -1,6 +1,6 @@
 # 009 Support, privacy and data deletion pages
 
-Status: planned
+Status: in progress
 
 This plan follows the Apple and Google rules read on their sites. It is not legal advice.
 
@@ -23,16 +23,21 @@ Scope: three Expo Router routes (`/privacy`, `/support`, `/delete-data`), two li
 - What data does the app send off the device? From `convex/schema.ts`: the member name (`members`), households with an invite code, memberships, shopping items, wheels with options and the last spin, and the members who added, ticked or spun them. The secret member and household IDs are random (see [Each device is one member with one name](../decisions/2026-12-01-member-per-device.md)). `GET /api/ideas` uses the IP address as the rate-limit key (`src/lib/ideas-rate-limit.ts`, see [Rate limits for the ideas route](../decisions/2026-12-01-ideas-rate-limits.md)).
 - What stays on the device? The saved IDs and the appearance setting (`src/lib/household-storage.ts`, `src/lib/appearance-storage.ts`), the motion sensor data for the liquid animation, and the widget data.
 - Are there analytics, crash reporting, advertising or tracking SDKs? No: `package.json` has none.
-- Can the app delete a member today? No. `convex/members.ts` has `register` and `get` only. Settings has "Leave household" and "Delete household data" (`src/app/settings.tsx`).
+- How long does the rate limiter keep a key? Forever: the `@convex-dev/rate-limiter` component (0.4.3) keeps one row for each key, with the key as a plain string, and has no TTL and no cron (`node_modules/@convex-dev/rate-limiter/src/component/schema.ts`, `lib.ts`). The keys are IP addresses and random device IDs. Handled with a daily cleanup: see [Delete rate-limit rows after one day](../decisions/2026-12-02-rate-limit-cleanup.md).
+- Is there a second ID? Yes: `household.deviceId` in `src/lib/household-storage.ts`, the key for the invite-code rate limit.
+- What does Expo receive? `expo-updates` 58.0.23 sends `EAS-Client-ID`, a random installation ID, with each update request (`node_modules/expo-updates/ios/EXUpdates/AppLoader/FileDownloader.swift`). Expo Hosting adds `X-Real-IP` and shows request records (status, browser, region, duration) and API route logs in the dashboard. Sources: https://docs.expo.dev/eas/hosting/reference/responses-and-headers/ and https://docs.expo.dev/eas/hosting/api-routes/. Retention times: not found; the Privacy Policy points to https://expo.dev/privacy.
+- Do native tabs show a route with no trigger? No: a push to `/privacy` opened the Shopping tab in Expo Go. Source: https://docs.expo.dev/router/advanced/native-tabs/. Handled with a root Stack: see [A root Stack over a (tabs) group](../decisions/2026-12-02-root-stack-tabs-group.md).
+- Apple 5.1.1 (i) and (v): read again; they match the summary above.
+- Can the app delete a member today? No (before this plan). `convex/members.ts` has `register` and `get` only. Settings has "Leave household" and "Delete household data" (`src/app/settings.tsx`).
 
 ## Steps
 
-- [ ] 1. Settle the unknowns by reading. Read guideline 5.1.1 word for word. Read how long the `@convex-dev/rate-limiter` component keeps a key (its source in `node_modules`). Read what Expo Hosting and EAS Update log about requests (Expo docs and Expo's privacy policy). Evidence: each answer is in "Research" with its source, and the Apple form answers for the IP address are settled.
-- [ ] 2. "Delete my data" in Settings. A Convex mutation deletes the member, its memberships, and each household where it was the last member (with its items and wheels). The app clears its saved IDs and starts fresh, as after leaving the last household. The handling of shared content comes from the open question below. Evidence: on a phone in Expo Go, after the action, the Convex dashboard has no `members` row with the name, and a second device in a shared household still shows the list. `npx tsc --noEmit` and `npx expo lint` pass for the changed files.
-- [ ] 3. `/privacy` route (`src/app/privacy.tsx`) with the Privacy Policy content. Evidence: the page opens in Expo Go, and on the web with `npx expo export --platform web` and `npx expo serve`.
-- [ ] 4. `/support` route (`src/app/support.tsx`) with the Support content. Evidence: as in step 3.
-- [ ] 5. `/delete-data` route (`src/app/delete-data.tsx`) with the Delete data content. Evidence: as in step 3.
-- [ ] 6. Links to Support and Privacy in Settings. Evidence: an `agent-device` screenshot in Expo Go on the iOS Simulator, and a tap on each link opens its page.
+- [x] 1. Settle the unknowns by reading. Read guideline 5.1.1 word for word. Read how long the `@convex-dev/rate-limiter` component keeps a key (its source in `node_modules`). Read what Expo Hosting and EAS Update log about requests (Expo docs and Expo's privacy policy). Evidence: each answer is in "Research" with its source, and the Apple form answers for the IP address are settled.
+- [ ] 2. "Delete my data" in Settings. A Convex mutation deletes the member, its memberships, and each household where it was the last member (with its items and wheels). The app clears its saved IDs and starts fresh, as after leaving the last household. The handling of shared content comes from the open question below. Evidence: on a phone in Expo Go, after the action, the Convex dashboard has no `members` row with the name, and a second device in a shared household still shows the list. `npx tsc --noEmit` and `npx expo lint` pass for the changed files. (Built on 2026-12-02: `members.remove` in `convex/members.ts`, `deleteMyData` in `src/components/household-provider.tsx`, `forgetAllHouseholdData` in `src/lib/household-storage.ts`, and "Privacy and data" in Settings. `FORMER_MEMBER_NAME` replaces "Someone" for deleted members. Checked: typecheck and lint. Not checked yet: the user's test on a phone, which deletes real data.)
+- [x] 3. `/privacy` route (`src/app/privacy.tsx`) with the Privacy Policy content. Evidence: the page opens in Expo Go, and on the web with `npx expo export --platform web` and `npx expo serve`.
+- [x] 4. `/support` route (`src/app/support.tsx`) with the Support content. Evidence: as in step 3.
+- [x] 5. `/delete-data` route (`src/app/delete-data.tsx`) with the Delete data content. Evidence: as in step 3.
+- [x] 6. Links to Support and Privacy in Settings. Evidence: an `agent-device` screenshot in Expo Go on the iOS Simulator, and a tap on each link opens its page. (Done on 2026-12-02 after the move to a root Stack: in Expo Go on the iPhone 17 Pro simulator, Privacy Policy and Support open with a "Back" button, Back returns to Settings, and the 4 tabs still open. On the web export, all routes return 200, the three pages have their own titles, and `/privacy` opens with no name. The pages use the placeholder `support@example.com` from `src/constants/legal.ts`.)
 - [ ] 7. Deploy and check. Push to `main`, so that `.eas/workflows/deploy.yml` publishes the pages. Evidence: `curl` gets status 200 and the page title for the three URLs on https://my-home-app.expo.app, with no sign-in.
 - [ ] 8. Store forms (the user does this step). App Store Connect: Support URL `/support`, Privacy Policy URL `/privacy`, and the App Privacy details. Play Console: privacy policy URL `/privacy`, the contact email, the Data safety form, and the account deletion URL `/delete-data`. Evidence: both consoles accept the fields, and the answers match the Privacy Policy.
 
@@ -77,10 +82,9 @@ Scope: three Expo Router routes (`/privacy`, `/support`, `/delete-data`), two li
 
 ## Assumptions and open questions
 
-- Open: after "Delete my data", do the shopping items and wheel options that the member added stay with "Added by a former member", or are they deleted? Step 2 needs the answer.
-- Open: the support and privacy email address. Step 3 needs it.
-- Open: how long the IP address is kept, and what Expo Hosting and EAS Update log. Settled in step 1.
-- Assumption: Apple guideline 5.1.1 says what the summary says. Proved in step 1.
+- Settled: after "Delete my data", shared items and wheel options stay, as added by "a former member". See ["Delete my data" deletes the member and keeps shared items](../decisions/2026-12-02-delete-my-data.md).
+- Open: the support and privacy email address. The pages use the placeholder `SUPPORT_EMAIL` in `src/constants/legal.ts`. Step 7 waits until it is set.
+- Settled in step 1: the IP address and the device ID are kept at most about two days. Expo's retention is not stated; the policy links to Expo's privacy policy.
 - Not researched: rules for children, and regional laws (GDPR, CCPA).
 
 ## Decisions
@@ -88,3 +92,6 @@ Scope: three Expo Router routes (`/privacy`, `/support`, `/delete-data`), two li
 - [Support and privacy pages are Expo Router routes](../decisions/2026-12-02-legal-pages-expo-router.md)
 - [Data deletion without the app is an email request](../decisions/2026-12-02-delete-data-email-request.md)
 - [The pages name Kadi Kraman as an individual developer](../decisions/2026-12-02-developer-individual.md)
+- ["Delete my data" deletes the member and keeps shared items](../decisions/2026-12-02-delete-my-data.md)
+- [Delete rate-limit rows after one day](../decisions/2026-12-02-rate-limit-cleanup.md)
+- [A root Stack over a (tabs) group](../decisions/2026-12-02-root-stack-tabs-group.md)

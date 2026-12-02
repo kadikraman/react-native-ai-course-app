@@ -109,7 +109,8 @@ export function WheelScreen() {
     const index = options.findIndex((option) => option.id === last.optionId);
     if (index >= 0) setCommand({ kind: 'reveal', index, key: last.spunAt });
     setRemoteAnnouncement({
-      text: `${last.spunByName} spun the wheel. The wheel chose ${last.label}.`,
+      // The name starts the sentence, and the name of a deleted member is "a former member".
+      text: `${last.spunByName.charAt(0).toUpperCase()}${last.spunByName.slice(1)} spun the wheel. The wheel chose ${last.label}.`,
       key: last.spunAt,
     });
     // With reduce motion: no confetti. See docs/design/handoff/docs/accessibility-and-motion.md

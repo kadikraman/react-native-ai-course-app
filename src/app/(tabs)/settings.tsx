@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ import { JoinHouseholdForm } from '@/components/settings/join-household-form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { StatusBarScrim } from '@/components/ui/status-bar-scrim';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ErrorState } from '@/components/ui/states';
 import { WebColumns } from '@/components/web-columns';
@@ -76,6 +78,23 @@ export default function SettingsScreen() {
     });
   }
 
+  // See docs/decisions/2026-12-02-delete-my-data.md
+  function confirmDeleteMyData() {
+    if (household.status !== 'ready') return;
+    confirmDestructive({
+      title: 'Delete my data?',
+      message:
+        'This deletes your name and removes you from all your households. A household where you are the last member is deleted with its list. Items you added to other households stay, as added by a former member. This cannot be undone.',
+      confirmLabel: 'Delete',
+      onConfirm: () => {
+        household.deleteMyData().catch((error) => {
+          console.warn('Could not delete my data', error);
+          notify('Could not delete your data', 'Could not reach the server. Try again.');
+        });
+      },
+    });
+  }
+
   const cards = (
     <>
       <SettingsSection id="your-name" title="Your name" wide={wide}>
@@ -126,6 +145,34 @@ export default function SettingsScreen() {
       <SettingsSection id="appearance" title="Appearance" wide={wide}>
         <AppearanceSection wide={wide} />
       </SettingsSection>
+
+      <SettingsSection id="privacy-and-data" title="Privacy and data" wide={wide}>
+        <View style={[styles.linkRow, wide && styles.linkRowWide]}>
+          <Button
+            label="Support"
+            kind="outlined"
+            fullWidth={!wide}
+            onPress={() => router.push('/support')}
+          />
+          <Button
+            label="Privacy Policy"
+            kind="outlined"
+            fullWidth={!wide}
+            onPress={() => router.push('/privacy')}
+          />
+        </View>
+        <ThemedText type="secondary" themeColor="textSecondary">
+          Delete your name and your memberships from the server.
+        </ThemedText>
+        <View>
+          <Button
+            label="Delete my data"
+            kind="danger"
+            onPress={ready ? confirmDeleteMyData : undefined}
+            disabled={!ready}
+          />
+        </View>
+      </SettingsSection>
     </>
   );
 
@@ -164,6 +211,7 @@ const SECTIONS = [
   { id: 'join-a-household', label: 'Join a household' },
   { id: 'invite-code', label: 'Invite code' },
   { id: 'appearance', label: 'Appearance' },
+  { id: 'privacy-and-data', label: 'Privacy and data' },
 ];
 
 /** Desktop web: the title and links that scroll to each section. */
@@ -273,6 +321,12 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 16,
+  },
+  linkRow: {
+    gap: spacing.xs,
+  },
+  linkRowWide: {
+    flexDirection: 'row',
   },
   skeleton: {
     height: 48,

@@ -5,6 +5,7 @@ import { createContext, type ReactNode, useCallback, useEffect, useRef, useState
 import { api } from '../../convex/_generated/api';
 import { makeInviteCode, makeSecretId } from '@/lib/household-random';
 import {
+  forgetAllHouseholdData,
   loadDeviceId,
   loadHouseholdId,
   loadMemberSecretId,
@@ -39,6 +40,7 @@ export type HouseholdState =
       switchTo: (householdId: string) => void;
       leave: () => Promise<void>;
       deleteHousehold: () => Promise<void>;
+      deleteMyData: () => Promise<void>;
       setName: (name: string) => Promise<void>;
     };
 
@@ -61,6 +63,7 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
   const leaveMutation = useMutation(api.households.leave);
   const removeMutation = useMutation(api.households.remove);
   const registerMember = useMutation(api.members.register);
+  const removeMember = useMutation(api.members.remove);
   const [memberSecretId, setMemberSecretId] = useState<string | null>(null);
   // The saved current household. It can name a household that is no longer in the list.
   const [savedId, setSavedId] = useState<string | null>(null);
@@ -186,6 +189,18 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
     await removeMutation({ secretId: currentId, memberSecretId });
   }, [memberSecretId, currentId, removeMutation]);
 
+  // "Delete my data": deletes the member and its memberships in Convex, then the device
+  // forgets its IDs and starts again with a new member ID, so the app asks for a name.
+  // See docs/decisions/2026-12-02-delete-my-data.md
+  const deleteMyData = useCallback(async () => {
+    if (!memberSecretId) return;
+    await removeMember({ memberSecretId });
+    await forgetAllHouseholdData();
+    pendingCreateId.current = null;
+    setSavedId(null);
+    setMemberSecretId(await loadMemberSecretId());
+  }, [memberSecretId, removeMember]);
+
   let state: HouseholdState;
   // "Try again": clearing the error lets the effect above create the household again.
   if (failed) state = { status: 'error', retry: () => setFailed(false) };
@@ -203,6 +218,7 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
       switchTo,
       leave,
       deleteHousehold,
+      deleteMyData,
       setName,
     };
   } else state = { status: 'loading' };

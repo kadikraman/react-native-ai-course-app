@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as crons from "../crons.js";
 import type * as households from "../households.js";
 import type * as ideas from "../ideas.js";
 import type * as lib_access from "../lib/access.js";
@@ -24,6 +25,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  crons: typeof crons;
   households: typeof households;
   ideas: typeof ideas;
   "lib/access": typeof lib_access;

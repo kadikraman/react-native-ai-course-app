@@ -3,7 +3,7 @@ import { ConvexError, v } from 'convex/values';
 import type { Id } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { mutation, query } from './_generated/server';
-import { findMemberHousehold } from './lib/access';
+import { FORMER_MEMBER_NAME, findMemberHousehold } from './lib/access';
 
 export const ITEM_NAME_MAX_LENGTH = 200;
 
@@ -12,7 +12,7 @@ const access = { householdId: v.string(), memberSecretId: v.string() };
 async function memberName(ctx: QueryCtx, memberId: Id<'members'> | undefined) {
   if (!memberId) return undefined;
   const member = await ctx.db.get(memberId);
-  return member?.name ?? 'Someone';
+  return member?.name ?? FORMER_MEMBER_NAME;
 }
 
 // The items of a household, with the names of who added and who ticked each one.
@@ -52,7 +52,7 @@ export const list = query({
         name: item.name,
         checked: item.checked,
         createdAt: item.createdAt,
-        addedByName: (await nameOf(item.addedBy)) ?? 'Someone',
+        addedByName: (await nameOf(item.addedBy)) ?? FORMER_MEMBER_NAME,
         checkedByName: item.checked ? await nameOf(item.checkedBy) : undefined,
       });
     }

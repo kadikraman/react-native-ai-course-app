@@ -74,3 +74,8 @@ export async function memberNames(ctx: QueryCtx, householdId: Id<'households'>) 
   }
   return names.sort((a, b) => a.localeCompare(b));
 }
+
+// The name that the lists show for a member that was deleted with "Delete my data".
+// It is used inside sentences, such as "Added by a former member".
+// See docs/decisions/2026-12-02-delete-my-data.md
+export const FORMER_MEMBER_NAME = 'a former member';

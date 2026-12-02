@@ -1,3 +1,4 @@
+import { usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,18 +8,21 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { AppMark } from '@/components/ui/app-mark';
 import { Card } from '@/components/ui/card';
+import { PUBLIC_PATHS } from '@/constants/legal';
 import { breakpoints } from '@/constants/theme';
 import { useHousehold } from '@/hooks/use-household';
 
 /**
  * Shows the name screen when the device has no member yet, and the app otherwise.
  * This is a gate, not a route: the tabs must not show until the name exists.
- * See docs/decisions/2026-12-01-ask-name-first-open.md
+ * The Privacy Policy, Support and Delete data pages open without a name, so that a store
+ * reviewer can read them on the web. See docs/decisions/2026-12-01-ask-name-first-open.md
  */
 export function HouseholdGate({ children }: { children: ReactNode }) {
   const household = useHousehold();
+  const pathname = usePathname();
   const { width } = useWindowDimensions();
-  if (household.status !== 'needsName') return children;
+  if (household.status !== 'needsName' || PUBLIC_PATHS.includes(pathname)) return children;
 
   const inCard = Platform.OS === 'web' && width >= breakpoints.tablet;
   const content = (

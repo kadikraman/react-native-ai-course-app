@@ -3,7 +3,7 @@ import { ConvexError, v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { mutation, query } from './_generated/server';
-import { findMemberHousehold } from './lib/access';
+import { FORMER_MEMBER_NAME, findMemberHousehold } from './lib/access';
 
 // Decider wheels of a household. See docs/plans/007-decider-wheel.md
 // See docs/decisions/2026-12-02-several-named-wheels.md for the limits.
@@ -53,7 +53,7 @@ async function findWheel(
 
 async function toView(ctx: QueryCtx, wheel: Doc<'wheels'>, names: Map<Id<'members'>, string>) {
   async function nameOf(memberId: Id<'members'>) {
-    if (!names.has(memberId)) names.set(memberId, (await ctx.db.get(memberId))?.name ?? 'Someone');
+    if (!names.has(memberId)) names.set(memberId, (await ctx.db.get(memberId))?.name ?? FORMER_MEMBER_NAME);
     return names.get(memberId)!;
   }
   const options = [];

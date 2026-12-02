@@ -1,5 +1,5 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
-import type { PropsWithChildren } from 'react';
+import { Children, isValidElement, type PropsWithChildren, type ReactNode } from 'react';
 
 // The root HTML of every web page. It runs only on the server, so it has no browser APIs.
 // It keeps the tags of the default root HTML, and adds the title, the description and the
@@ -13,8 +13,22 @@ const DESCRIPTION = 'Shopping lists and dinner ideas, shared with everyone you l
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
 const OG_IMAGE_ALT = 'The My Home app icon, a house over three people, next to the name My Home.';
 
+/** The tags from a route's `generateMetadata`, so that the defaults below do not repeat them. */
+function routeMetadata(nodes: ReactNode) {
+  let title = false;
+  let description = false;
+  Children.forEach(nodes, (node) => {
+    if (!isValidElement<{ name?: string }>(node)) return;
+    if (node.type === 'title') title = true;
+    if (node.type === 'meta' && node.props.name === 'description') description = true;
+  });
+  return { title, description };
+}
+
 export default function Root({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
+  // A browser uses the first <title>, so the default title shows only on pages without their own.
+  const route = routeMetadata(headNodes);
 
   return (
     <html lang="en" {...htmlAttributes}>
@@ -23,14 +37,14 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
 
-        <title>{TITLE}</title>
+        {route.title ? null : <title>{TITLE}</title>}
         {/* Expo builds /favicon.ico from `web.favicon` in app.json. The PNG is sharper on
             high-density screens, and iOS uses the touch icon for "Add to Home Screen".
             Files: public/favicon.png and public/apple-touch-icon.png. */}
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" type="image/png" href="/favicon.png" sizes="256x256" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="description" content={DESCRIPTION} />
+        {route.description ? null : <meta name="description" content={DESCRIPTION} />}
 
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={TITLE} />
