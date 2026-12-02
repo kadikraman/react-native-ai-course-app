@@ -46,6 +46,27 @@ Scope: the design in `docs/design/handoff/` (start with its `CLAUDE.md`), with t
 - Open: the user approves or removes each PROPOSED text and element. Listed in step 9.
 - Open: the icon and the splash are checked on a release build, which this plan does not make.
 
+## Differences from the design
+
+- Native buttons show text only. The plus icon on "Add" and the icons on "Copy" and "Share" are missing, because the universal `@expo/ui` `Button` takes text content here.
+- Icons are SF Symbols (iOS) and Material Symbols (Android, web), not the stroke paths of the mockups. No jar symbol exists, so the Idea jar uses `lightbulb.max` / `emoji_objects`.
+- A ticked item moves to the Done group at once. The 150 ms checkbox fill and the 400 ms delay are not built.
+- A theme change applies at once, with no 200 ms crossfade.
+- The web dialog uses the `Modal` fade of react-native-web, not 250 ms in and 180 ms out with a scale.
+- On web, the Name field has focus on open, but its focus ring shows only after the next focus.
+- The add row pill on web shows no focus ring of its own.
+- On web, the server renders the desktop layout in Denim light. The browser then switches to its width and the saved theme.
+- Not built (by plan): the More tab and the More menu for 6 or more features.
+
+## PROPOSED text that the app uses
+
+- Sphere label: "{done} of {total} items done".
+- Card labels: "Dinner idea", "Idea for the kids", "Home care tip".
+- Join helper: "Type the invite code from another household to share its list."
+- Buttons: "Copy", "Share", and "Copied" after a copy.
+- Share message (new, not in the handoff): "Join my household in My Home with the invite code {code}".
+- Appearance: "Appearance", "Mode", "Automatic", "Light", "Dark", "Automatic follows the light or dark setting of your device.", "Theme", "Denim", "Terracotta", "Plum", "Default", "The theme changes the accent color and the font. Mode and theme apply only on this device."
+
 ## Decisions
 
 - [Theme and mode are device settings](../decisions/2026-12-01-theme-mode-device-settings.md)
