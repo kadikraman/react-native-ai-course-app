@@ -4,6 +4,7 @@
 | --- | --- |
 | [design-spec.md](design-spec.md) | The brief that we gave to Claude Design |
 | [handoff/](handoff/README.md) | The final design from Claude Design: screens, tokens, components, copy and fonts. Start with [handoff/CLAUDE.md](handoff/CLAUDE.md) when you implement it. |
+| [decider-wheel-spec.md](decider-wheel-spec.md) | The brief for the decider wheel feature (plan 007) |
 | [app-icon/](app-icon/APP_ICON_SETUP.md) | The "Under one roof" app icon, favicon and splash images, with setup steps |
 
 ## App icon
