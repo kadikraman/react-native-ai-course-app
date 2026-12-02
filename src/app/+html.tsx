@@ -24,6 +24,12 @@ export default function Root({ children }: PropsWithChildren) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
 
         <title>{TITLE}</title>
+        {/* Expo builds /favicon.ico from `web.favicon` in app.json. The PNG is sharper on
+            high-density screens, and iOS uses the touch icon for "Add to Home Screen".
+            Files: public/favicon.png and public/apple-touch-icon.png. */}
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" type="image/png" href="/favicon.png" sizes="256x256" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="description" content={DESCRIPTION} />
 
         <meta property="og:type" content="website" />
