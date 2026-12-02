@@ -1,0 +1,24 @@
+# Makes production builds for iOS and Android on each push to the release branch.
+# The production profile in eas.json sets the EAS environment, APP_VARIANT, the channel,
+# the build number (autoIncrement) and the Android resource class.
+# The two builds run in parallel. This workflow does not submit to the stores.
+name: build-production
+
+on:
+  push:
+    branches: ['release']
+
+jobs:
+  build_ios:
+    name: Build iOS (production)
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  build_android:
+    name: Build Android (production)
+    type: build
+    params:
+      platform: android
+      profile: production
