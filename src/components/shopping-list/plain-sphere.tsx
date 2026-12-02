@@ -91,6 +91,8 @@ export function SphereFrame({ ticked, total, size, loading, compact, children }:
         <View style={styles.countLayer}>
           <View style={[styles.countPill, { backgroundColor: colors.backgroundElement }]}>
             <Text
+              // The pill sits inside a fixed circle, so its text grows only a little.
+              maxFontSizeMultiplier={1.3}
               style={[
                 styles.countText,
                 { color: colors.text, fontFamily: fonts.semibold, fontSize: size > 160 ? 15 : 13 },

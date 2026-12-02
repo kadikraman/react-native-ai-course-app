@@ -49,7 +49,9 @@ export function TextField({
       style={[
         styles.frame,
         {
-          height,
+          // minHeight, so that the field grows with large text.
+          minHeight: height,
+          paddingVertical: 6,
           backgroundColor: tone === 'plain' ? colors.background : colors.backgroundElement,
           borderColor,
           borderWidth,

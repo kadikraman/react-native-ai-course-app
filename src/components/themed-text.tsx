@@ -34,10 +34,19 @@ export function textStyle(fonts: ThemeFonts, name: TypeName, weight?: number): T
   };
 }
 
+// Large type grows less with the system text size, so that titles do not break inside words.
+const DISPLAY: TypeName[] = ['titleDesktop', 'titlePhone', 'ideaDesktop', 'ideaPhone', 'inviteCode', 'dialogTitle'];
+
 export function ThemedText({ style, type: name = 'secondary', themeColor, weight, ...rest }: ThemedTextProps) {
   const { colors, fonts } = useAppearance();
   const typeName = name in legacy ? legacy[name as LegacyType] : (name as TypeName);
   const color = colors[themeColor ?? (name === 'link' ? 'accent' : 'text')];
 
-  return <Text style={[textStyle(fonts, typeName, weight), { color }, style]} {...rest} />;
+  return (
+    <Text
+      maxFontSizeMultiplier={DISPLAY.includes(typeName) ? 1.3 : 1.8}
+      style={[textStyle(fonts, typeName, weight), { color }, style]}
+      {...rest}
+    />
+  );
 }
