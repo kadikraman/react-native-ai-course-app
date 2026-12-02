@@ -1,0 +1,17 @@
+# Makes a preview build for Android. Only a manual start runs it:
+#   npx eas-cli@latest workflow:run .eas/workflows/build-preview-android.yml
+# The preview profile in eas.json sets the EAS environment, APP_VARIANT, the channel
+# and the Android resource class. For iOS, see build-preview-ios.yml.
+# The web app deploys with deploy.yml.
+name: build-preview-android
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build_android:
+    name: Build Android (preview)
+    type: build
+    params:
+      platform: android
+      profile: preview
