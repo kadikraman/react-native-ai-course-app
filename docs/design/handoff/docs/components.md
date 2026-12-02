@@ -121,3 +121,36 @@ See `docs/appearance-and-themes.md`, section 7.
 ## Icons
 
 All icons are 24-grid stroke icons (stroke 1.8 to 2, round caps and joins). Inline SVG paths are in the HTML mockups. You can use a matching set (for example Lucide) if the app already uses one, but keep the stroke weight consistent.
+
+## Decider wheel (style A, Soft slices)
+
+Screenshots: `Decide-Components.png`, `Decide-Tokens.png`, `Decide-Motion.png`.
+
+- **Size:** 300 pt on the phone, 320 px at tablet width, 380 px on desktop, 64 pt preview in the wheel list, 132 pt in the empty state (`size.wheel`).
+- **Slices:** one slice per option, the first slice centered under the pointer. Colors `wheelSlice1` to `wheelSlice6` repeat around the wheel (use `wheelSliceColor()` in `tokens/theme.ts`). If the last slice would get the same color as the first, it uses `wheelSlice4`.
+- **Separators:** 2 pt lines in `backgroundElement` between slices, so neighbors look different without color.
+- **Labels:** the option text in the `text` color, weight 600. Labels read outward from the center and end at 84% of the radius, so the pointer never covers them. Text on the left half is turned 180° so it is never upside down. Sizes (`wheel.labelSize`): 19 pt at 2 options, 16 pt at 5, 14 pt at 8, 12 pt at 12. Shorten with "…" to the space between the Spin button and the rim. The full text is always in the option list.
+- **Pointer:** a soft pin at the top, 10% of the wheel width, in `accent` with a 4 pt `backgroundElement` outline and a small shadow. Its tip touches the slices.
+- **Center:** the round Spin button, 26% of the wheel width, `accent` fill, "Spin" in `onAccent` (22% of the button size, bold), and a 6 pt `backgroundElement` ring. Disabled: `backgroundSelected` fill and `textSecondary` text. Focus (web): a 3 px `accent` outline with a 9 px offset.
+- **Frame:** a 10 pt `backgroundElement` ring. In light mode, add the warm shadow `0 12px 32px rgba(70,50,30,0.14)`. In dark mode, add a 1 pt `separator` line outside the ring.
+- **Winner:** the other slices go to 32% opacity and their labels to 45%. The winning slice keeps full color, a bold label and a 3.5 pt `accent` outline.
+- **Empty (fewer than 2 options):** a `backgroundSelected` circle with a dashed `separator` edge, and the disabled Spin button.
+- **Accessibility:** the wheel is one element with role image and a label such as "Dinner wheel, 5 options". The Spin button is a separate button.
+
+### Result card and last result row
+
+- Result card: `accentTint`, radius 24, a 44 pt `accent` circle with a sparkle icon, the option at 30/36 bold, and "Spun by {name} · {time}".
+- Last result row: `backgroundElement` card, radius 20, a sparkle icon in `accent`, then "Last result: **{option}** · Spun by {name} · {time}" (15 pt, the option in `text` bold).
+
+### Option row
+
+- A card with radius 20. It holds a 16 pt dot in the option's slice color, the option name and "Added by {name}".
+- Remove: swipe on the phone. On web, a round Remove button on hover or focus.
+
+### Wheel card (Decide list)
+
+A 64 pt preview, the name, the option count, and "Last: {option}" or "Not spun yet". A chevron on the right.
+
+### Confetti
+
+40 pieces: rounded rectangles (7 × 12 and 12 × 5) and dots (8). The colors are the theme's `confetti` array. Never block taps (no pointer events). See `docs/accessibility-and-motion.md` for timing.

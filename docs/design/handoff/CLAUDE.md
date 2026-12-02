@@ -31,13 +31,13 @@ The files in `design/html/` are static HTML mockups. Use them to read exact valu
 - Use tokens only. Do not put a hex color, a font name or a font size directly in a component.
 - Every screen must work in light mode and dark mode, and in all 3 themes (Denim, Terracotta, Plum). Denim is the default.
 - Use the copy in `docs/copy.md`. Text marked **PROPOSED** is new copy from the designer. Use it, but list it in your summary so that the owner can approve it.
-- Do not add features that are not in this package. The navigation frames with Chores, Calendar, Bills, Meals and Notes are **examples only**. Make the tab list data-driven, but do not add those features.
+- Do not add features that are not in this package. The Decide feature (decider wheel) is part of this package. The navigation frames with Chores, Calendar, Bills, Meals and Notes are **examples only**. Make the tab list data-driven, but do not add those features.
 - Touch targets are at least 44 x 44 pt. Text contrast is at least WCAG AA. Every motion has a reduce-motion version.
 - Keep changes small and reviewable. Commit each phase separately if the user asks you to commit.
 
 ## 4. Work in this order
 
-Each phase has acceptance checks. Finish and check a phase before you start the next one.
+Each phase has acceptance checks. There are 9 phases. Finish and check a phase before you start the next one.
 
 ### Phase 1: tokens, fonts and the appearance model
 
@@ -95,7 +95,18 @@ Check: compare with `Name-light.png`, `Name-dark.png` and `Name-error.png`. The 
 
 Check: compare at 390, 1024 and 1440 px wide with the `Web-*.png` and `Settings-desktop-*.png` screenshots. Use the keyboard only: you can reach and use every control, focus is visible, and the dialog traps focus and closes with Escape.
 
-### Phase 8: final check
+### Phase 8: Decide (decider wheel)
+
+- Read `docs/screens.md` section 7, the Decider wheel parts of `docs/components.md` and `docs/accessibility-and-motion.md`, and the `Decide` section of `docs/copy.md`.
+- Add the 4th tab, Decide, between Idea jar and Settings, on the phone and on web.
+- Build the wheel list, the New wheel sheet, and the wheel screen with all its states. Then build the web layouts at 1024 and 1440 px.
+- Draw the wheel with `react-native-svg`, and animate it with `react-native-reanimated`.
+  > **Owner's plan (2026-12-02):** the app draws the wheel with Skia, not `react-native-svg`. See `../../decisions/2026-12-02-wheel-skia-confetti.md`. The look and the tokens are the same. Use `wheelSliceColor()` for the slice colors. The server picks the option before the spin starts, and the animation lands on it.
+- Haptics: `expo-haptics` (selection feedback for ticks, notification success for the landing).
+
+Check: compare with all `Decide-*.png` screenshots, in all 3 themes and both modes, and with reduce motion on.
+
+### Phase 9: final check
 
 - Test with large text: the largest Dynamic Type size on iOS, and the largest font scale on Android. Test browser zoom at 200%.
 - Test with a screen reader: VoiceOver, TalkBack, and VoiceOver on web.

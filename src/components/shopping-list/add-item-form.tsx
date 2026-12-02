@@ -8,16 +8,27 @@ import { useAppearance } from '@/hooks/use-theme';
 
 type AddItemFormProps = {
   onAdd: (name: string) => void;
+  placeholder?: string;
+  accessibilityLabel?: string;
+  maxLength?: number;
+  /** While true, the row is dimmed and does nothing. */
+  disabled?: boolean;
 };
 
 /** The pill add row: a borderless field and a filled "Add" button. */
-export function AddItemForm({ onAdd }: AddItemFormProps) {
+export function AddItemForm({
+  onAdd,
+  placeholder = 'Add an item',
+  accessibilityLabel = 'New item name',
+  maxLength,
+  disabled,
+}: AddItemFormProps) {
   const { colors, fonts, scheme } = useAppearance();
   const inputRef = useRef<TextInputRef>(null);
   const text = useRef('');
 
   function submit(value: string) {
-    if (!value.trim()) return;
+    if (disabled || !value.trim()) return;
     onAdd(value);
     inputRef.current?.clear();
     text.current = '';
@@ -37,8 +48,10 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
       <Host matchContents={{ vertical: true }} style={styles.field}>
         <TextInput
           ref={inputRef}
-          placeholder="Add an item"
-          accessibilityLabel="New item name"
+          placeholder={placeholder}
+          accessibilityLabel={accessibilityLabel}
+          maxLength={maxLength}
+          editable={!disabled}
           returnKeyType="done"
           onChangeText={(value) => {
             text.current = value;
@@ -50,7 +63,7 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
           style={{ width: '100%', paddingHorizontal: 12, backgroundColor: 'transparent', borderWidth: 0 }}
         />
       </Host>
-      <Button label="Add" size="small" onPress={() => submit(text.current)} />
+      <Button label="Add" size="small" disabled={disabled} onPress={() => submit(text.current)} />
     </View>
   );
 }

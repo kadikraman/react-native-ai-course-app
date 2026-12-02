@@ -39,7 +39,10 @@ export const base = {
   },
 } as const;
 
-/** Per theme: accent family, danger, sphere liquid and font. */
+/**
+ * Per theme: accent family, danger, sphere liquid, font, the decider wheel slices
+ * (wheelSlice1 to wheelSlice6; the label color is `text`) and the confetti colors.
+ */
 export const themes = {
   denim: {
     label: 'Denim',
@@ -52,6 +55,13 @@ export const themes = {
       danger: '#B0392C',
       onDanger: '#FFFFFF',
       sphereLiquid: '#8FAAD0',
+      wheelSlice1: '#D0DCEC',
+      wheelSlice2: '#B0BCDD',
+      wheelSlice3: '#DEEAF2',
+      wheelSlice4: '#A1A7D3',
+      wheelSlice5: '#C2DBE5',
+      wheelSlice6: '#95A7CB',
+      confetti: ['#3D5E8C', '#8FAAD0', '#E4EBF5', '#B0BCDD', '#A1A7D3', '#95A7CB'],
     },
     dark: {
       accent: '#A2BCE3',
@@ -61,6 +71,13 @@ export const themes = {
       danger: '#F0907E',
       onDanger: '#2A0F0A',
       sphereLiquid: '#4F6C96',
+      wheelSlice1: '#2A3547',
+      wheelSlice2: '#38405C',
+      wheelSlice3: '#23323E',
+      wheelSlice4: '#424567',
+      wheelSlice5: '#304650',
+      wheelSlice6: '#485470',
+      confetti: ['#A2BCE3', '#4F6C96', '#1E2633', '#38405C', '#424567', '#485470'],
     },
   },
   terracotta: {
@@ -74,6 +91,13 @@ export const themes = {
       danger: '#A21F45',
       onDanger: '#FFFFFF',
       sphereLiquid: '#DA9478',
+      wheelSlice1: '#ECD6D0',
+      wheelSlice2: '#DDC2B0',
+      wheelSlice3: '#F2DFDE',
+      wheelSlice4: '#D3BCA1',
+      wheelSlice5: '#E5C2C5',
+      wheelSlice6: '#CBA695',
+      confetti: ['#A3492E', '#DA9478', '#F7E3DA', '#DDC2B0', '#D3BCA1', '#CBA695'],
     },
     dark: {
       accent: '#EFA587',
@@ -83,6 +107,13 @@ export const themes = {
       danger: '#F58CA6',
       onDanger: '#2A0610',
       sphereLiquid: '#9A5640',
+      wheelSlice1: '#47322A',
+      wheelSlice2: '#5C4838',
+      wheelSlice3: '#3E2623',
+      wheelSlice4: '#675742',
+      wheelSlice5: '#503030',
+      wheelSlice6: '#705748',
+      confetti: ['#EFA587', '#9A5640', '#33231D', '#5C4838', '#675742', '#705748'],
     },
   },
   plum: {
@@ -96,6 +127,13 @@ export const themes = {
       danger: '#B0392C',
       onDanger: '#FFFFFF',
       sphereLiquid: '#C08BB2',
+      wheelSlice1: '#ECD0E5',
+      wheelSlice2: '#DDB0CA',
+      wheelSlice3: '#F2DEF1',
+      wheelSlice4: '#D3A1B7',
+      wheelSlice5: '#E3C2E5',
+      wheelSlice6: '#CB95B9',
+      confetti: ['#7B3C6B', '#C08BB2', '#F2E2EE', '#DDB0CA', '#D3A1B7', '#CB95B9'],
     },
     dark: {
       accent: '#DBA6CC',
@@ -105,17 +143,34 @@ export const themes = {
       danger: '#F0907E',
       onDanger: '#2A0F0A',
       sphereLiquid: '#83507A',
+      wheelSlice1: '#472A3E',
+      wheelSlice2: '#5C384C',
+      wheelSlice3: '#3E233B',
+      wheelSlice4: '#674251',
+      wheelSlice5: '#4F3050',
+      wheelSlice6: '#704861',
+      confetti: ['#DBA6CC', '#83507A', '#2D1F2A', '#5C384C', '#674251', '#704861'],
     },
   },
 } as const;
 
 type BaseColors = { [K in keyof (typeof base)['light']]: string };
-type ThemeColors = { [K in keyof (typeof themes)['denim']['light']]: string };
+type ThemeColors = { [K in Exclude<keyof (typeof themes)['denim']['light'], 'confetti'>]: string } & {
+  confetti: readonly string[];
+};
 export type Colors = BaseColors & ThemeColors;
-export type ThemeColor = keyof Colors;
+/** A color token name (the confetti list is not a single color). */
+export type ThemeColor = Exclude<keyof Colors, 'confetti'>;
 
 export function getColors(theme: ThemeName, scheme: Scheme): Colors {
   return { ...base[scheme], ...themes[theme][scheme] };
+}
+
+/** Slice color for option index i of n. If the last slice would match the first, it uses wheelSlice4. */
+export function wheelSliceColor(colors: Colors, i: number, n: number): string {
+  let k = i % 6;
+  if (i === n - 1 && n > 1 && k === 0) k = 3;
+  return colors[`wheelSlice${k + 1}` as 'wheelSlice1'];
 }
 
 export function resolveScheme(appearance: Appearance, deviceScheme: string | null | undefined): Scheme {
@@ -198,10 +253,32 @@ export const size = {
   fieldLarge: 56,
   checkbox: 26,
   avatar: 28,
+  wheel: {
+    phone: 300,
+    tablet: 320,
+    desktop: 380,
+    preview: 64,
+    empty: 132,
+    spinButtonRatio: 0.26,
+    pointerRatio: 0.1,
+    ring: 10,
+  },
   sphere: { phone: 108, compact: 44, desktop: 220 },
   sphereRing: 5,
   contentMaxWidth: 1240,
   dialogWidth: 440,
+} as const;
+
+/** The decider wheel. See docs/design/handoff/docs/components.md, Decider wheel. */
+export const wheel = {
+  minOptions: 2,
+  maxOptions: 12,
+  maxOptionLength: 40,
+  labelSize: { 2: 19, 3: 18, 4: 17, 5: 16, 6: 16, 7: 15, 8: 14, 9: 13, 10: 13, 11: 12, 12: 12 } as Record<number, number>,
+  labelRadius: 0.84,
+  fadeOpacity: 0.32,
+  fadeLabelOpacity: 0.45,
+  winnerOutline: 3.5,
 } as const;
 
 export const motion = {
@@ -211,6 +288,23 @@ export const motion = {
   tickMs: 150,
   moveToDoneDelayMs: 400,
   reduceMotionFadeMs: 150,
+  // Decider wheel. See docs/design/handoff/docs/accessibility-and-motion.md
+  spinMs: 4200,
+  spinTurnsMin: 5,
+  spinTurnsMax: 6,
+  /** cubic-bezier(0.12, 0.8, 0.2, 1), for Reanimated's Easing.bezier. */
+  spinEasing: [0.12, 0.8, 0.2, 1] as const,
+  spinLandWithinSlice: [0.25, 0.75] as const,
+  tickMinIntervalMs: 40,
+  pointerFlickDeg: 14,
+  pointerFlickMs: 90,
+  winnerFadeMs: 300,
+  confettiMs: 1500,
+  confettiPieces: 40,
+  confettiFadeOutMs: 300,
+  remoteResultMs: 250,
+  remoteWheelTurnMs: 600,
+  flickToSpinVelocity: 800,
 } as const;
 
 export const breakpoints = { tablet: 768, desktop: 1200 } as const;

@@ -28,6 +28,11 @@ const ICONS = {
   sun: { ios: 'sun.max', android: 'light_mode', web: 'light_mode' },
   moon: { ios: 'moon', android: 'dark_mode', web: 'dark_mode' },
   automatic: { ios: 'circle.lefthalf.filled', android: 'contrast', web: 'contrast' },
+  dice: { ios: 'die.face.5', android: 'casino', web: 'casino' },
+  chevronLeft: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
+  chevronRight: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  dots: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
+  pencil: { ios: 'pencil', android: 'edit', web: 'edit' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

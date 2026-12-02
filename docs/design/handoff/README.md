@@ -5,6 +5,7 @@ The final design for the My Home app (iOS, Android and web).
 - **Direction:** warm "B" colors, with the "C" editorial layout on the web.
 - **Themes:** 3 themes that the user picks in Settings. Denim with Instrument Sans is the default. Terracotta with Figtree and Plum with Manrope are the other 2.
 - **Mode:** Automatic, Light or Dark. Automatic is the default.
+- **Features:** Shopping, Idea jar, Decide (the decider wheel, wheel style A) and Settings.
 
 > **App icon, splash and favicon (owner's decision, 2026-12-01):** the files in `assets/icons`, `assets/splash` and `assets/web` are replaced. Use the "Under one roof" files in [`../app-icon/`](../app-icon/APP_ICON_SETUP.md) instead.
 
@@ -32,7 +33,7 @@ The final design for the My Home app (iOS, Android and web).
 1. Copy this folder into the app repository, for example as `design/`.
 2. Ask Claude Code: "Implement the design in `design/`. Start with `design/CLAUDE.md`."
 
-Claude Code reads `CLAUDE.md` and works in 8 phases. It checks each phase against the screenshots.
+Claude Code reads `CLAUDE.md` and works in 9 phases. It checks each phase against the screenshots.
 
 ## Notes
 

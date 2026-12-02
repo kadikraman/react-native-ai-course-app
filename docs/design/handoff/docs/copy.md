@@ -89,3 +89,34 @@ All text in the app. **PROPOSED** marks new text from the designer. Use it, but 
 | Product name | My Home |
 | Links | Shopping / Idea jar / Settings |
 | Household menu | Member names of the current household |
+
+## Decide (decider wheel)
+
+| Element | Text |
+| --- | --- |
+| Tab and title | Decide |
+| Tab icon | SF Symbol `die.face.5`, Material Symbol `casino` (**PROPOSED**) |
+| New wheel action | New wheel |
+| Empty state | No wheels yet |
+| Empty helper | Make a wheel for the things your household cannot decide. (**PROPOSED**) |
+| Wheel card | {n} options / Last: {option} / Not spun yet (**PROPOSED**) |
+| New wheel sheet title | New wheel |
+| Name placeholder | Wheel name |
+| Chips label | Ideas (**PROPOSED**) |
+| Starter chips | Dinner / Movie night / Who does the dishes (**PROPOSED**) |
+| Buttons | Create / Cancel (**PROPOSED** "Cancel") |
+| Back link (web) | Decide |
+| Menu | Rename / Delete wheel |
+| Spin button | Spin |
+| Too few options | Add at least 2 options to spin. |
+| Options header | Options / {n} of 12 (**PROPOSED**) |
+| Option placeholder | Add an option |
+| Option by-line | Added by {name} |
+| Full wheel | A wheel holds up to 12 options. |
+| Result line | Spun by {name} · {time} |
+| Time, first minute | Just now (**PROPOSED**) |
+| Last result row | Last result: {option} · Spun by {name} · {time} (**PROPOSED**) |
+| Wheel label (screen reader) | {wheel name} wheel, {n} options |
+| Screen reader result (I spun) | The wheel chose {option}. |
+| Screen reader result (someone else spun) | {name} spun the wheel. The wheel chose {option}. (**PROPOSED**) |
+| Delete dialog | Delete this wheel? / This deletes the wheel and its options for everyone in this household. / Cancel / Delete |

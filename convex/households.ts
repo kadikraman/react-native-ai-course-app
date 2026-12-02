@@ -60,7 +60,8 @@ export async function deleteHousehold(ctx: MutationCtx, household: Doc<'househol
   });
 }
 
-// Deletes up to one batch of items, then of memberships, and runs again until none is left.
+// Deletes up to one batch of items, then of wheels, then of memberships, and runs again until
+// none is left.
 export const deleteHouseholdRows = internalMutation({
   args: { householdId: v.id('households') },
   returns: v.null(),
@@ -71,8 +72,17 @@ export const deleteHouseholdRows = internalMutation({
       .take(DELETE_BATCH);
     for (const item of items) await ctx.db.delete(item._id);
 
-    const memberships =
+    const wheels =
       items.length < DELETE_BATCH
+        ? await ctx.db
+            .query('wheels')
+            .withIndex('by_household', (q) => q.eq('householdId', householdId))
+            .take(DELETE_BATCH)
+        : [];
+    for (const wheel of wheels) await ctx.db.delete(wheel._id);
+
+    const memberships =
+      items.length < DELETE_BATCH && wheels.length < DELETE_BATCH
         ? await ctx.db
             .query('memberships')
             .withIndex('by_household_member', (q) => q.eq('householdId', householdId))
@@ -80,7 +90,11 @@ export const deleteHouseholdRows = internalMutation({
         : [];
     for (const membership of memberships) await ctx.db.delete(membership._id);
 
-    if (items.length === DELETE_BATCH || memberships.length === DELETE_BATCH) {
+    if (
+      items.length === DELETE_BATCH ||
+      wheels.length === DELETE_BATCH ||
+      memberships.length === DELETE_BATCH
+    ) {
       await ctx.scheduler.runAfter(0, internal.households.deleteHouseholdRows, { householdId });
     }
     return null;

@@ -37,3 +37,27 @@
 | Spinner | Spins | Pulses its opacity |
 
 Read the reduce motion setting with `AccessibilityInfo.isReduceMotionEnabled()` and its change event on the phone, and with `prefers-reduced-motion` on web.
+
+## Decider wheel
+
+Screenshot: `Decide-Motion.png`. Values are in `motion` in `tokens/theme.ts`.
+
+The feeling is fun but calm: one long, smooth ease out, light ticks, and a short burst of confetti. No sounds.
+
+| Moment | Default | Reduce motion |
+| --- | --- | --- |
+| Spin | The server picks the option first. The wheel turns 5 or 6 full turns plus the angle to a random point between 25% and 75% of the chosen slice. Duration 4.2 s, curve `cubic-bezier(0.12, 0.8, 0.2, 1)`, no overshoot. | No spin. The chosen slice moves under the pointer with a 200 ms fade. |
+| Ticks | A light haptic (expo-haptics selection feedback) each time a separator passes the pointer, at most 1 every 40 ms. The pointer flicks: it tilts up to 14° against the turn and springs back in 90 ms. | No spin, so no ticks. |
+| Landing | Success haptic (notification, success). Over 300 ms, the other slices fade to 32% and their labels to 45%. The chosen slice gets the accent outline. | Highlight only, with a 150 ms fade. Success haptic. |
+| Confetti | 40 pieces in the theme's confetti colors. For the person who spun: a burst from the wheel center, 70 to 210 pt out, then a soft fall. 1.5 s, with a fade out in the last 300 ms. | No confetti. |
+| Result for others | The result card fades in and moves up 12 pt in 250 ms. Confetti falls from the top edge for 1.5 s. The wheel turns the short way to the chosen slice in 600 ms. Success haptic only if this screen is open. | A 200 ms fade. The wheel jumps to the chosen slice. |
+| Flick to spin (phone) | A fast flick on the wheel (faster than about 800 pt/s) starts a spin in the flick's direction. A slow drag does nothing. The Spin button stays. | The same as the Spin button with reduce motion. |
+| Web | Spin works with a click, Enter or Space. Haptics use `navigator.vibrate` where it exists. Nothing depends on haptics. | `prefers-reduced-motion` uses the same rules. |
+
+Accessibility for the wheel:
+
+- The wheel is one element with role image: "Dinner wheel, 5 options".
+- Spin is a button. While the wheel spins, Spin is disabled. Do not announce each tick.
+- When the wheel stops, announce "The wheel chose Pizza." When someone else spun, announce "Sam spun the wheel. The wheel chose Pizza."
+- The slice labels can stay small at large text sizes, because the option list repeats them. The option list, the result card and the buttons grow with the text size.
+- All slice labels pass WCAG AA in all 3 themes and both modes (lowest 5.7:1, see `Decide-Tokens.png`).

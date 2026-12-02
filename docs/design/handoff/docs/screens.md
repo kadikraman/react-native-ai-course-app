@@ -169,3 +169,87 @@ Screenshots: `Splash-light.png`, `Splash-dark.png`, `App-icons.png`. See `docs/a
 ## 6. Navigation that grows (future)
 
 Screenshots: `Nav-phone-5-tabs.png`, `Nav-phone-more.png`, `Nav-web-more.png`. See `docs/layout-and-navigation.md`. Build only the data-driven tab structure now. Do not add the example features.
+
+---
+
+## 7. Decide (decider wheel, 4th tab)
+
+Screenshots: all `Decide-*.png` files. Wheel style: **A, Soft slices**. Specs: `Decide-Components.png`, `Decide-Motion.png`, `Decide-Tokens.png`.
+
+The Decide tab sits between Idea jar and Settings. Tab icon: SF Symbol `die.face.5`, Material Symbol `casino` (PROPOSED). The tab bar now has 4 tabs on every screen. Older screenshots show 3 tabs; use 4.
+
+### 7.1 Wheel list
+
+Screenshots: `Decide-List-light.png`, `Decide-List-dark.png`, `Decide-Empty-light.png`, `Decide-Empty-dark.png`, `Decide-List-loading.png`, `Decide-List-error.png`, `Decide-Web-list.png`
+
+- Header row: the title "Decide" on the left, and a filled "New wheel" button (44 pt, plus icon) on the right.
+- Wheel cards, 10 pt gap, 16 pt side padding. Each card: radius 24, `backgroundElement`, the card shadow (border in dark mode), padding 14/14/14/16.
+  - Left: a 64 pt wheel preview (the real slice colors, no labels, a small accent hub).
+  - Middle: the wheel name (18/23 bold, at most 2 lines), "5 options" (13 pt, `textSecondary`), and "Last: Pizza" (14 pt weight 600, with a sparkle icon in `accent`), or "Not spun yet" (`textSecondary`, PROPOSED).
+  - Right: a chevron. The whole card opens the wheel.
+- Empty: a 132 pt preview wheel, "No wheels yet" (20/26 bold), the helper "Make a wheel for the things your household cannot decide." (PROPOSED), and a filled "New wheel" button (52 pt). The header has no button in this state.
+- Loading: the header and a 40 pt spinner. Server error: the error state with "Try again".
+- Web: the top bar with 4 links. The title row with "New wheel" on the right. Cards in a grid, at least 340 px wide.
+
+### 7.2 New wheel
+
+Screenshots: `Decide-New-light.png`, `Decide-New-dark.png`
+
+- A native bottom sheet (on web, the custom dialog from section 4, 440 px wide).
+- Header: "New wheel" (22/28 bold) and a "Cancel" text button.
+- The name field (56 pt, focused on open, placeholder "Wheel name", at most 40 characters).
+- "Ideas" label and 3 chips: "Dinner", "Movie night", "Who does the dishes" (PROPOSED). A tap fills the name field.
+- "Create" (filled, full width, 52 pt). It is disabled while the name is empty. Return on the keyboard also creates. After Create, open the new wheel.
+
+### 7.3 Wheel screen (phone)
+
+Screenshots: `Decide-Wheel-*-light.png` and `Decide-Wheel-*-dark.png`
+
+From top to bottom:
+
+1. A round back button (44 pt, chevron) on the left, and a round menu button (44 pt, dots) on the right. The menu is the native menu with "Rename" and "Delete wheel" (danger) (`Decide-Wheel-menu-light.png`).
+2. The wheel name (`type.titlePhone`) and "5 options" (15 pt, `textSecondary`).
+3. The wheel, 300 pt, centered, 32 pt below the title. See `docs/components.md`, Decider wheel.
+4. The result area, 24 pt below the wheel:
+   - Before any new spin: the "last result" row: "Last result: **Pizza** · Spun by Kadi · Yesterday".
+   - After a spin: the result card (see below).
+5. "Options" (17 pt bold) with "5 of 12" on the right (PROPOSED). Then the add row ("Add an option", the same pill as Shopping). Then the option rows.
+
+Option row: a card (radius 20) with a 16 pt dot in that option's slice color, the option name (17/22 weight 600, at most 2 lines) and "Added by Kadi". Remove with a swipe to the left, as on Shopping.
+
+### 7.4 Wheel screen states
+
+| State | Screenshot | What changes |
+| --- | --- | --- |
+| Ready | `Decide-Wheel-ready-*` | Options on the wheel. Spin is enabled. The last result row shows if there is one. |
+| Fewer than 2 options | `Decide-Wheel-few-*` | The wheel is an empty dashed circle. The Spin button is disabled (`backgroundSelected`, `textSecondary`). Helper below the wheel: "Add at least 2 options to spin." |
+| Spinning | `Decide-Wheel-spinning-*` | Spin is disabled. The add row and the option rows are at 50 to 60% opacity and cannot be used. The last result row is hidden. The mockup shows speed arcs and a light blur to suggest motion; in the app, the motion itself does this. |
+| Result, I spun | `Decide-Wheel-result-me-*` | The wheel stops with the chosen slice under the pointer. The other slices fade (see motion). Confetti bursts from the wheel center. The result card shows the option and "Spun by Kadi · Just now" (PROPOSED "Just now"). |
+| Result, someone else spun | `Decide-Wheel-result-other-*` | No full spin: the wheel turns the short way to the chosen slice. The other slices fade. Confetti falls from the top of the screen. The result card says "Spun by Sam · Just now". |
+| 12 options | `Decide-Wheel-full-*` | The add row is disabled, with the neutral message "A wheel holds up to 12 options." below it. |
+| Loading | `Decide-Wheel-loading-*` | The header and a 40 pt spinner. |
+| Server error | `Decide-Wheel-error-*` | The error state with "Could not reach the server." and "Try again". |
+| Delete wheel | `Decide-Web-delete.png` | Phone: the native alert. Web: the custom dialog. Title "Delete this wheel?", message "This deletes the wheel and its options for everyone in this household.", buttons "Cancel" and "Delete" (danger). After Delete, go back to the wheel list. |
+
+Result card: `accentTint` background, radius 24, padding 18/22. A 44 pt `accent` circle with a sparkle icon, the option (30/36 bold, at most 2 lines), and "Spun by {name} · {time}" (14 pt, `textSecondary`). It is a live region.
+
+The result stays on the wheel until the next spin. When someone opens the wheel later, show the "last result" row, not the big card.
+
+### 7.5 Wheel screen (web)
+
+Screenshots: `Decide-Web-wheel-1440-light.png` (Spin has keyboard focus), `Decide-Web-wheel-1440-dark.png`, `Decide-Web-wheel-1440-result.png`, `Decide-Web-wheel-1024-light.png`, `Decide-Web-wheel-1024-dark.png`
+
+- The same 2-column layout as Shopping on web:
+  - Left column: 400 to 480 px.
+  - Right column: at least 420 px.
+  - Gap: 56 px.
+  - Content max width: 1240 px.
+- Left column:
+  - A "Decide" back link (15 px, `textSecondary`, chevron).
+  - The name (`type.titleDesktop`) with "5 options".
+  - The menu button on the right of the title.
+  - The wheel: 380 px at 1200 px and wider, 320 px below that. It is centered in the column.
+  - The result card or the last result row.
+- Right column: "Options" with "5 of 12", the add row, and the option rows. On hover or focus, a row shows a round Remove button (40 px, trash in `danger`).
+- Spin works with Enter or Space when it has focus. It has the standard focus ring, with an offset of 9 px so that it clears the ring of the wheel.
+- Below 768 px, use the phone layout.

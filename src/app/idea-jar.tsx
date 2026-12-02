@@ -1,7 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DevWheelPanel } from '@/components/decider/dev-wheel-panel';
 import { IdeaCard } from '@/components/idea-jar/idea-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -89,7 +88,6 @@ export default function IdeaJarScreen() {
         </View>
 
         <IdeaCard state={state} onAnother={() => selected && load(selected)} />
-        <DevWheelPanel />
       </ScrollView>
       <StatusBarScrim />
     </ThemedView>

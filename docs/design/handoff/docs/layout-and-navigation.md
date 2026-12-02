@@ -24,10 +24,11 @@ How each screen changes:
 
 Use flex wrap, as in the mockups: the left column has `flex: 1 1 320px` with a max width, and the right column has `flex: 999 1 520px` with `min-width: 0`. Content never makes the page scroll sideways.
 
-## Navigation today (3 features)
+## Navigation today (4 features)
 
-- Phone: the native bottom tab bar, with Shopping, Idea jar and Settings.
-- Web (768 px and more): the top bar, with Shopping, Idea jar and Settings as text links. This replaces the pill tab bar and the 600 px single column.
+- Phone: the native bottom tab bar, with Shopping, Idea jar, Decide and Settings. Decide uses the SF Symbol `die.face.5` and the Material Symbol `casino`.
+- Web (768 px and more): the top bar, with Shopping, Idea jar, Decide and Settings as text links. This replaces the pill tab bar and the 600 px single column.
+- The screenshots made before the Decide feature show 3 tabs. Use 4 tabs on every screen.
 
 ## Navigation later (6 to 10 features)
 

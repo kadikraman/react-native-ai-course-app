@@ -19,11 +19,11 @@ Scope: a 4th tab "Decide" with a list of the household's wheels, a form to make 
 ## Steps
 
 - [x] 1. Prove the feel on a real phone. Build `src/components/decider/wheel.tsx`: a Skia wheel with 2 to 12 slices and the option names, a pointer, and a spin that lands on a given slice after a few turns. A haptic tick (`selectionAsync`) fires as each slice passes the pointer, limited to a rate that does not feel like a buzz, then a success haptic and Skia confetti on landing. With reduce motion: no spin, no confetti, a fade to the result. Show it on a temporary screen. Evidence: the user's check on a physical phone in Expo Go (a simulator has no haptics), and the same spin in the browser. (Built on 2026-12-02 in `src/components/decider/`, with a temporary panel at the bottom of the Idea jar. Checked on the iPhone 17 Pro simulator and in the browser: 4 and 12 slices, the spin lands on the chosen slice (the angle math passes 375 test cases), the other slices fade, confetti, and long names end with "…". The user's check on a physical phone in Expo Go passed on 2026-12-02: the spin and the haptic ticks feel good. This also proves that `expo-haptics` works in Expo Go.)
-- [ ] 2. Data in Convex. A `wheels` table: household, name, options (label and who added it), and the last result (option, who spun, when). Functions: list, create, rename, delete, addOption, removeOption and spin, each with the household and member check. `spin` picks the option on the server. Limits: names and options up to 40 characters, 12 options. Evidence: the functions work from the app on two devices (the simulator and the browser), and a call with another household's member is refused.
-- [ ] 3. The Decide tab and the wheel list. A new entry in `src/constants/features.ts`, a route `src/app/decide/` with the list, the empty state and a form to make a wheel. Evidence: simulator and browser screenshots.
-- [ ] 4. The wheel screen. Options (add, remove), Spin (disabled with fewer than 2 options), the result card, and the result arriving on other devices with confetti. Evidence: spin on the simulator, and the browser shows "…, spun by …" with confetti.
-- [ ] 5. Web layout. From 768 px: the wheel on the left, the options on the right; below 768 px the phone layout. Evidence: browser screenshots at 390, 1024 and 1440 px.
-- [ ] 6. Apply the designer's handoff from `docs/design/decider-wheel-spec.md`. Evidence: comparison with the design screenshots.
+- [x] 2. Data in Convex. A `wheels` table: household, name, options (label and who added it), and the last result (option, who spun, when). Functions: list, create, rename, delete, addOption, removeOption and spin, each with the household and member check. `spin` picks the option on the server. Limits: names and options up to 40 characters, 12 options. Evidence: the functions work from the app on two devices (the simulator and the browser), and a call with another household's member is refused. (Passed on 2026-12-02: `convex/wheels.ts` and the `wheels` table, also deleted with their household. The simulator (Kadi's household) and the browser (a test household) both made, changed, spun and deleted wheels. A spin and a list call with a member who is not in the household return `notFound` and nothing.)
+- [x] 3. The Decide tab and the wheel list. A new entry in `src/constants/features.ts`, a route `src/app/decide/` with the list, the empty state and a form to make a wheel. Evidence: simulator and browser screenshots. (Passed on 2026-12-02 with the final design: the 4th tab with the dice icon on the phone and web, the empty state, wheel cards with previews, the New wheel sheet (native bottom sheet on the phone, dialog on web) with the Ideas chips. A new wheel's Skia canvas missed its first paint when it opened while the sheet was still closing; the list now opens it after the sheet has closed.)
+- [x] 4. The wheel screen. Options (add, remove), Spin (disabled with fewer than 2 options), the result card, and the result arriving on other devices with confetti. Evidence: spin on the simulator, and the browser shows "…, spun by …" with confetti. (Passed on 2026-12-02: add and swipe-to-remove options, the few-options state, spinning (options faded, Spin disabled), the landing with the outline and the result card, Rename and Delete (iOS SwiftUI menu and native alert; web popover and dialog), and the last result row when a wheel opens. A result from another device was simulated in the browser with the server's spin: the confetti rain, the short turn and the result card "Spun by Tester · Just now". Labels now stay readable after a spin.)
+- [x] 5. Web layout. From 768 px: the wheel on the left, the options on the right; below 768 px the phone layout. Evidence: browser screenshots at 390, 1024 and 1440 px. (Passed on 2026-12-02 in the browser at 390, 1024 and 1440 px: the 2-column wheel screen, the list, the keyboard spin (focus ring on Spin, Enter spins), the delete dialog.)
+- [x] 6. Apply the designer's handoff from `docs/design/decider-wheel-spec.md`. Evidence: comparison with the design screenshots. (The handoff arrived on 2026-12-02 in `docs/design/handoff/` (wheel style A, all `Decide-*.png` frames, the wheel tokens and the motion spec), before steps 3 to 5 were built, so steps 3 to 5 build the final design directly. The handoff says to draw the wheel with `react-native-svg`; the app keeps Skia, as [Skia draws the wheel and the confetti](../decisions/2026-12-02-wheel-skia-confetti.md) decided. The tokens and the look are the same.) (Done within steps 3 to 5 on 2026-12-02.)
 - [ ] 7. Final check: reduce motion, VoiceOver (the result is read out loud), the largest text size, all 3 themes in light and dark, and the user's phone check. Evidence: screenshots and the user's check.
 
 ## Risks
@@ -32,12 +32,25 @@ Scope: a 4th tab "Decide" with a list of the household's wheels, a form to make 
 - Long option names do not fit in a slice. Handled in step 1 (the slice text is shortened with "…") and step 2 (40 characters at most).
 - Two people spin the same wheel at the same time. Handled in step 2: the latest result wins, and the card shows who spun.
 - The step 1 work is done before the final design arrives. Handled in step 6: the wheel takes its colors and sizes from tokens, so the restyle is small.
+- Steps 3 to 5 are built by 3 parallel agents (the user asked for parallel work) on separate files, against shared contracts in `src/components/decider/wheel-types.ts` and `wheel-name-sheet-types.ts`. The pieces could disagree. Handled by a review and an integration pass before the checks.
 
 ## Assumptions and open questions
 
 - Assumption: `expo-haptics` is available in Expo Go on SDK 58. Proved in step 1 on the user's phone.
 - Assumption: Skia draws text along the slices well enough on web through CanvasKit. Proved in step 1 in the browser.
 - Open: the wheel style and the slice colors come from the designer (`docs/design/decider-wheel-spec.md`).
+
+## Differences from the design
+
+- The native buttons show text only: "New wheel" and "Add" have no plus icon.
+- The phone sheet uses the platform's drag handle and corner radius.
+- On Android, Rename and Delete are in an alert with buttons, not a dropdown menu.
+- On web, the wheel's spin can look slower in a background tab, because the browser slows its timers.
+
+## PROPOSED text that the app uses
+
+- From the design: the tab icon, "Make a wheel for the things your household cannot decide.", "Not spun yet", "Ideas", the 3 starter chips, "Cancel", "{n} of 12", "Just now", "Last result: …", and "{name} spun the wheel. The wheel chose {option}."
+- New, not in the design: "Could not reach the server. Try again." for a failed spin, add, remove or delete, and the title "Could not delete the wheel".
 
 ## Decisions
 
@@ -47,3 +60,4 @@ Scope: a 4th tab "Decide" with a list of the household's wheels, a form to make 
 - [A new Decide tab](../decisions/2026-12-02-decide-tab.md)
 - [Skia draws the wheel and the confetti](../decisions/2026-12-02-wheel-skia-confetti.md)
 - [Haptics come from expo-haptics](../decisions/2026-12-02-wheel-haptics-expo-haptics.md)
+- [Native menu and sheet for the wheel screens](../decisions/2026-12-02-wheel-menu-sheet-native.md)
