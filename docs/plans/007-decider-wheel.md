@@ -1,6 +1,6 @@
 # 007 Decider wheel
 
-Status: planned
+Status: in progress
 
 ## Done when
 
@@ -18,7 +18,7 @@ Scope: a 4th tab "Decide" with a list of the household's wheels, a form to make 
 
 ## Steps
 
-- [ ] 1. Prove the feel on a real phone. Build `src/components/decider/wheel.tsx`: a Skia wheel with 2 to 12 slices and the option names, a pointer, and a spin that lands on a given slice after a few turns. A haptic tick (`selectionAsync`) fires as each slice passes the pointer, limited to a rate that does not feel like a buzz, then a success haptic and Skia confetti on landing. With reduce motion: no spin, no confetti, a fade to the result. Show it on a temporary screen. Evidence: the user's check on a physical phone in Expo Go (a simulator has no haptics), and the same spin in the browser.
+- [ ] 1. Prove the feel on a real phone. Build `src/components/decider/wheel.tsx`: a Skia wheel with 2 to 12 slices and the option names, a pointer, and a spin that lands on a given slice after a few turns. A haptic tick (`selectionAsync`) fires as each slice passes the pointer, limited to a rate that does not feel like a buzz, then a success haptic and Skia confetti on landing. With reduce motion: no spin, no confetti, a fade to the result. Show it on a temporary screen. Evidence: the user's check on a physical phone in Expo Go (a simulator has no haptics), and the same spin in the browser. (Built on 2026-12-02 in `src/components/decider/`, with a temporary panel at the bottom of the Idea jar. Checked on the iPhone 17 Pro simulator and in the browser: 4 and 12 slices, the spin lands on the chosen slice (the angle math passes 375 test cases), the other slices fade, confetti, and long names end with "…". Waiting for the user's check of the haptics on a physical phone.)
 - [ ] 2. Data in Convex. A `wheels` table: household, name, options (label and who added it), and the last result (option, who spun, when). Functions: list, create, rename, delete, addOption, removeOption and spin, each with the household and member check. `spin` picks the option on the server. Limits: names and options up to 40 characters, 12 options. Evidence: the functions work from the app on two devices (the simulator and the browser), and a call with another household's member is refused.
 - [ ] 3. The Decide tab and the wheel list. A new entry in `src/constants/features.ts`, a route `src/app/decide/` with the list, the empty state and a form to make a wheel. Evidence: simulator and browser screenshots.
 - [ ] 4. The wheel screen. Options (add, remove), Spin (disabled with fewer than 2 options), the result card, and the result arriving on other devices with confetti. Evidence: spin on the simulator, and the browser shows "…, spun by …" with confetti.
