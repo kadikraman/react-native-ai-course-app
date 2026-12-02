@@ -14,8 +14,8 @@ The design asks for a dialog in the app style.
 ## Options considered
 
 - Keep `window.confirm`: it works, but it does not follow the theme or the dark mode.
-- A React Native `Modal`: on web it gives no focus trap or Escape handling without the same extra code.
 
 ## Why this option
 
 - The design defines the dialog, its focus rules and its motion.
+- The dialog is built on the React Native `Modal`. On web, react-native-web's `Modal` already traps focus and calls `onRequestClose` on Escape. Source: `node_modules/react-native-web/dist/exports/Modal/ModalFocusTrap.js` and `ModalContent.js`.

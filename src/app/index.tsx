@@ -12,12 +12,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AddItemForm } from '@/components/shopping-list/add-item-form';
 import { LiquidSphere } from '@/components/shopping-list/liquid-sphere';
 import { ShoppingListItem } from '@/components/shopping-list/shopping-list-item';
+import { ShoppingWide } from '@/components/shopping-list/shopping-wide';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Icon } from '@/components/ui/icon';
 import { Spinner } from '@/components/ui/spinner';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { BottomTabInset, size, spacing } from '@/constants/theme';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { type ShoppingItem, ticksOffLastItem, useShoppingList } from '@/hooks/use-shopping-list';
 import { useHousehold } from '@/hooks/use-household';
 import { useTheme } from '@/hooks/use-theme';
@@ -28,6 +30,7 @@ const COMPACT_HEIGHT = 56;
 export default function ShoppingScreen() {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
+  const breakpoint = useBreakpoint();
   const household = useHousehold();
   const ready = household.status === 'ready';
   const householdId = ready ? household.householdId : null;
@@ -87,6 +90,23 @@ export default function ShoppingScreen() {
       setCelebration((count) => count + 1);
     }
     setChecked(id, checked);
+  }
+
+  // Web from 768 px. See docs/decisions/2026-12-01-web-top-bar-two-columns.md
+  if (breakpoint !== 'phone') {
+    return (
+      <ThemedView style={styles.container}>
+        <ShoppingWide
+          memberNames={household.memberNames}
+          items={items}
+          loaded={loaded}
+          celebration={celebration}
+          onAdd={addItem}
+          onCheckedChange={handleCheckedChange}
+          onRemove={removeItem}
+        />
+      </ThemedView>
+    );
   }
 
   const ticked = items.filter((item) => item.checked).length;

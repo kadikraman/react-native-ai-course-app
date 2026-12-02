@@ -89,6 +89,16 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
 
   const scheme = resolveScheme(appearance, deviceScheme);
 
+  // Web: the focus ring in src/global.css reads these CSS variables.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const colors = getColors(theme, scheme);
+    const root = document.documentElement.style;
+    root.setProperty('--focus-ring', colors.accent);
+    root.setProperty('--focus-gap', colors.background);
+    root.setProperty('color-scheme', scheme);
+  }, [theme, scheme]);
+
   const value = useMemo<AppearanceState>(
     () => ({
       loaded,

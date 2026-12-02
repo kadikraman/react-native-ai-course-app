@@ -4,6 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Icon, type IconName } from '@/components/ui/icon';
 import {
   type Appearance,
+  DEFAULT_THEME,
   fontFiles,
   getColors,
   THEME_NAMES,
@@ -22,7 +23,7 @@ const MODES: { value: Appearance; label: string; icon: IconName }[] = [
  * Settings > Appearance: the mode control and the 3 themes. A change applies at once.
  * See docs/decisions/2026-12-01-theme-mode-device-settings.md
  */
-export function AppearanceSection() {
+export function AppearanceSection({ wide }: { wide?: boolean }) {
   const { appearance, theme, scheme, colors, setAppearance, setTheme } = useAppearance();
 
   return (
@@ -34,7 +35,11 @@ export function AppearanceSection() {
         role="radiogroup"
         accessibilityRole="radiogroup"
         aria-label="Mode"
-        style={[styles.segments, { backgroundColor: colors.background, borderColor: colors.separator }]}>
+        style={[
+          styles.segments,
+          wide && styles.segmentsWide,
+          { backgroundColor: colors.background, borderColor: colors.separator },
+        ]}>
         {MODES.map(({ value, label, icon }) => {
           const selected = value === appearance;
           return (
@@ -72,16 +77,23 @@ export function AppearanceSection() {
       <ThemedText type="secondary" weight={700} themeColor="textSecondary" style={styles.themeLabel}>
         Theme
       </ThemedText>
-      <View role="radiogroup" accessibilityRole="radiogroup" aria-label="Theme" style={styles.themes}>
-        {THEME_NAMES.map((name) => (
-          <ThemeRow
+      <View
+        role="radiogroup"
+        accessibilityRole="radiogroup"
+        aria-label="Theme"
+        style={wide ? styles.themeGrid : styles.themes}>
+        {THEME_NAMES.map((name) => {
+          const Option = wide ? ThemeCard : ThemeRow;
+          return (
+          <Option
             key={name}
             name={name}
             selected={name === theme}
             scheme={scheme}
             onPress={() => setTheme(name)}
           />
-        ))}
+          );
+        })}
       </View>
       <ThemedText type="secondary" themeColor="textSecondary">
         The theme changes the accent color and the font. Mode and theme apply only on this device.
@@ -143,7 +155,159 @@ function ThemeRow({ name, selected, scheme, onPress }: ThemeRowProps) {
   );
 }
 
+/**
+ * Desktop web: a card with a preview of the theme (a large "Aa", a small sphere, a ticked row
+ * and an Add pill), then the name, the font and a "Default" tag on Denim.
+ */
+function ThemeCard({ name, selected, scheme, onPress }: ThemeRowProps) {
+  const { colors } = useAppearance();
+  const own = getColors(name, scheme);
+  const fonts = fontFiles[name];
+
+  return (
+    <Pressable
+      role="radio"
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
+      accessibilityLabel={`${themes[name].label}, ${themes[name].fontFamily}`}
+      onPress={onPress}
+      style={({ hovered }) => [
+        styles.themeCard,
+        {
+          backgroundColor: hovered ? colors.backgroundSelected : colors.backgroundElement,
+          borderColor: selected ? own.accent : colors.separator,
+          borderWidth: selected ? 2 : 1,
+        },
+      ]}>
+      <View style={styles.previewTop}>
+        <Text style={{ fontFamily: fonts.bold, fontSize: 44, lineHeight: 50, color: own.accent }}>Aa</Text>
+        <View style={[styles.miniSphere, { backgroundColor: own.sphereEmpty, borderColor: own.backgroundElement }]}>
+          <View style={[styles.miniLiquid, { backgroundColor: own.sphereLiquid }]} />
+        </View>
+      </View>
+      <View style={[styles.previewRow, { backgroundColor: own.background }]}>
+        <View style={[styles.miniCheck, { backgroundColor: own.accent }]}>
+          <Icon name="check" size={11} color={own.onAccent} />
+        </View>
+        <Text
+          style={{
+            flex: 1,
+            fontFamily: fonts.semibold,
+            fontSize: 14,
+            color: own.textSecondary,
+            textDecorationLine: 'line-through',
+          }}>
+          Oat milk
+        </Text>
+        <View style={[styles.miniAdd, { backgroundColor: own.accent }]}>
+          <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: own.onAccent }}>Add</Text>
+        </View>
+      </View>
+      <View style={[styles.cardLine, { backgroundColor: colors.separator }]} />
+      <View style={styles.cardFooter}>
+        <View style={styles.flex}>
+          <View style={styles.nameRow}>
+            <Text style={{ fontFamily: fonts.bold, fontSize: 17, lineHeight: 22, color: colors.text }}>
+              {themes[name].label}
+            </Text>
+            {name === DEFAULT_THEME ? (
+              <View style={[styles.tag, { backgroundColor: colors.backgroundSelected }]}>
+                <ThemedText type="caption" weight={600} themeColor="textSecondary" style={styles.tagText}>
+                  Default
+                </ThemedText>
+              </View>
+            ) : null}
+          </View>
+          <ThemedText type="caption" themeColor="textSecondary">
+            {themes[name].fontFamily}
+          </ThemedText>
+        </View>
+        {selected ? (
+          <View style={[styles.check, { backgroundColor: own.accent }]}>
+            <Icon name="check" size={14} color={own.onAccent} />
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  segmentsWide: {
+    alignSelf: 'flex-start',
+    minWidth: 420,
+  },
+  themeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 14,
+  },
+  themeCard: {
+    flexGrow: 1,
+    flexBasis: 230,
+    padding: 18,
+    borderRadius: 22,
+    gap: 14,
+    cursor: 'pointer',
+  },
+  previewTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  miniSphere: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 3,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+  },
+  miniLiquid: {
+    height: '40%',
+  },
+  previewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 8,
+    paddingLeft: 10,
+    borderRadius: 14,
+  },
+  miniCheck: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  miniAdd: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  cardLine: {
+    height: 1,
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  tag: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  tagText: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
   section: {
     gap: 10,
   },

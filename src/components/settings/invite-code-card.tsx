@@ -24,13 +24,15 @@ type InviteCodeCardProps = {
   memberNames?: string[];
   onLeave?: () => void;
   onDelete?: () => void;
+  /** Web from 768 px: the code and its buttons in one row, the danger actions in one row. */
+  wide?: boolean;
 };
 
 /**
  * The invite code of the current household, Copy and Share, the members, and the danger
  * actions. See docs/decisions/2026-12-01-invite-code-copy-share.md
  */
-export function InviteCodeContent({ inviteCode, memberNames, onLeave, onDelete }: InviteCodeCardProps) {
+export function InviteCodeContent({ inviteCode, memberNames, onLeave, onDelete, wide }: InviteCodeCardProps) {
   const colors = useTheme();
   const [copied, setCopied] = useState(false);
   const shareAvailable = useSyncExternalStore(noSubscribe, canShare, cannotShare);
@@ -64,9 +66,11 @@ export function InviteCodeContent({ inviteCode, memberNames, onLeave, onDelete }
 
   return (
     <View style={styles.content}>
+      <View style={wide ? styles.codeRow : styles.content}>
       <View
         style={[
           styles.codeBox,
+          wide && styles.codeBoxWide,
           { backgroundColor: colors.background, borderColor: colors.separator },
         ]}>
         {inviteCode ? (
@@ -84,16 +88,17 @@ export function InviteCodeContent({ inviteCode, memberNames, onLeave, onDelete }
 
       {inviteCode ? (
         <View style={styles.buttons}>
-          <View style={styles.flex}>
-            <Button label={copied ? 'Copied' : 'Copy'} kind="outlined" fullWidth onPress={copy} />
+          <View style={wide ? undefined : styles.flex}>
+            <Button label={copied ? 'Copied' : 'Copy'} kind="outlined" fullWidth={!wide} onPress={copy} />
           </View>
           {shareAvailable ? (
-            <View style={styles.flex}>
-              <Button label="Share" kind="outlined" fullWidth onPress={share} />
+            <View style={wide ? undefined : styles.flex}>
+              <Button label="Share" kind="outlined" fullWidth={!wide} onPress={share} />
             </View>
           ) : null}
         </View>
       ) : null}
+      </View>
 
       <ThemedText type="secondary" themeColor="textSecondary">
         Someone in your household types this code on their phone to share your list.
@@ -107,7 +112,7 @@ export function InviteCodeContent({ inviteCode, memberNames, onLeave, onDelete }
       {onLeave && onDelete ? (
         <>
           <View style={[styles.line, { backgroundColor: colors.separator }]} />
-          <View style={styles.danger}>
+          <View style={[styles.danger, wide && styles.dangerWide]}>
             <Button label="Leave household" kind="danger" onPress={onLeave} />
             <Button label="Delete household data" kind="danger" onPress={onDelete} />
           </View>
@@ -133,6 +138,19 @@ const styles = StyleSheet.create({
   code: {
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
+  },
+  codeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 16,
+  },
+  codeBoxWide: {
+    paddingHorizontal: 36,
+  },
+  dangerWide: {
+    flexDirection: 'row',
+    gap: 8,
   },
   buttons: {
     flexDirection: 'row',

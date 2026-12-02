@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NameForm } from '@/components/name-form';
@@ -12,7 +12,9 @@ import { ThemedView } from '@/components/themed-view';
 import { StatusBarScrim } from '@/components/ui/status-bar-scrim';
 import { Card } from '@/components/ui/card';
 import { ErrorState } from '@/components/ui/states';
+import { WebColumns } from '@/components/web-columns';
 import { BottomTabInset, spacing } from '@/constants/theme';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useHousehold } from '@/hooks/use-household';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmDestructive, notify } from '@/lib/confirm';
@@ -20,6 +22,7 @@ import { confirmDestructive, notify } from '@/lib/confirm';
 export default function SettingsScreen() {
   const household = useHousehold();
   const insets = useSafeAreaInsets();
+  const wide = useBreakpoint() !== 'phone';
 
   if (household.status === 'error') {
     return (
@@ -73,6 +76,72 @@ export default function SettingsScreen() {
     });
   }
 
+  const cards = (
+    <>
+      <SettingsSection id="your-name" title="Your name" wide={wide}>
+        {ready ? (
+          <NameForm
+            buttonLabel="Save"
+            defaultName={household.name}
+            onSave={household.setName}
+            savedMessage="Your name is saved."
+          />
+        ) : (
+          <Skeleton />
+        )}
+      </SettingsSection>
+
+      <SettingsSection id="your-households" title="Your households" wide={wide}>
+        {ready ? (
+          <HouseholdList
+            households={household.households}
+            currentId={household.householdId}
+            onSelect={household.switchTo}
+          />
+        ) : (
+          <View style={styles.skeletons}>
+            <Skeleton />
+            <Skeleton />
+          </View>
+        )}
+        <ThemedText type="secondary" themeColor="textSecondary">
+          The Shopping list shows the current household.
+        </ThemedText>
+      </SettingsSection>
+
+      <View nativeID="join-a-household">
+        <JoinHouseholdForm onJoin={ready ? household.join : undefined} wide={wide} />
+      </View>
+
+      <SettingsSection id="invite-code" title="Invite code" wide={wide}>
+        <InviteCodeContent
+          inviteCode={ready ? household.inviteCode : undefined}
+          memberNames={ready ? household.memberNames : undefined}
+          onLeave={ready ? confirmLeave : undefined}
+          onDelete={ready ? confirmDelete : undefined}
+          wide={wide}
+        />
+      </SettingsSection>
+
+      <SettingsSection id="appearance" title="Appearance" wide={wide}>
+        <AppearanceSection wide={wide} />
+      </SettingsSection>
+    </>
+  );
+
+  // Web from 768 px: the title and section links on the left, the cards on the right.
+  if (wide) {
+    return (
+      <ThemedView style={styles.container}>
+        <WebColumns
+          leftWidth={[260, 300]}
+          left={<SectionLinks />}
+          right={<View style={styles.wideCards}>{cards}</View>}
+        />
+      </ThemedView>
+    );
+  }
+
   return (
     <ThemedView style={styles.container}>
       <ScrollView
@@ -82,62 +151,69 @@ export default function SettingsScreen() {
         <ThemedText type="titlePhone" accessibilityRole="header" style={styles.title}>
           Settings
         </ThemedText>
-
-        <SettingsSection title="Your name">
-          {ready ? (
-            <NameForm
-              buttonLabel="Save"
-              defaultName={household.name}
-              onSave={household.setName}
-              savedMessage="Your name is saved."
-            />
-          ) : (
-            <Skeleton />
-          )}
-        </SettingsSection>
-
-        <SettingsSection title="Your households">
-          {ready ? (
-            <HouseholdList
-              households={household.households}
-              currentId={household.householdId}
-              onSelect={household.switchTo}
-            />
-          ) : (
-            <View style={styles.skeletons}>
-              <Skeleton />
-              <Skeleton />
-            </View>
-          )}
-          <ThemedText type="secondary" themeColor="textSecondary">
-            The Shopping list shows the current household.
-          </ThemedText>
-        </SettingsSection>
-
-        <JoinHouseholdForm onJoin={ready ? household.join : undefined} />
-
-        <SettingsSection title="Invite code">
-          <InviteCodeContent
-            inviteCode={ready ? household.inviteCode : undefined}
-            memberNames={ready ? household.memberNames : undefined}
-            onLeave={ready ? confirmLeave : undefined}
-            onDelete={ready ? confirmDelete : undefined}
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Appearance">
-          <AppearanceSection />
-        </SettingsSection>
+        {cards}
       </ScrollView>
       <StatusBarScrim />
     </ThemedView>
   );
 }
 
-/** A section card with its title. */
-function SettingsSection({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
+const SECTIONS = [
+  { id: 'your-name', label: 'Your name' },
+  { id: 'your-households', label: 'Your households' },
+  { id: 'join-a-household', label: 'Join a household' },
+  { id: 'invite-code', label: 'Invite code' },
+  { id: 'appearance', label: 'Appearance' },
+];
+
+/** Desktop web: the title and links that scroll to each section. */
+function SectionLinks() {
+  const colors = useTheme();
+  const [active, setActive] = useState(SECTIONS[0].id);
   return (
-    <Card style={[styles.section, wide && styles.sectionWide]}>
+    <View style={styles.links}>
+      <ThemedText type="titleDesktop" accessibilityRole="header" style={styles.wideTitle}>
+        Settings
+      </ThemedText>
+      {SECTIONS.map(({ id, label }) => (
+        <Pressable
+          key={id}
+          role="link"
+          onPress={() => {
+            setActive(id);
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          style={({ hovered }) => [
+            styles.link,
+            (active === id || hovered) && { backgroundColor: colors.backgroundSelected },
+          ]}>
+          <ThemedText
+            type="secondary"
+            weight={active === id ? 700 : 500}
+            themeColor={active === id ? 'text' : 'textSecondary'}
+            style={styles.linkText}>
+            {label}
+          </ThemedText>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** A section card with its title. */
+function SettingsSection({
+  id,
+  title,
+  children,
+  wide,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <Card nativeID={id} style={[styles.section, wide && styles.sectionWide]}>
       <ThemedText type="sectionHeader" accessibilityRole="header">
         {title}
       </ThemedText>
@@ -178,6 +254,25 @@ const styles = StyleSheet.create({
   },
   skeletons: {
     gap: spacing.xs,
+  },
+  wideCards: {
+    gap: 20,
+  },
+  links: {
+    gap: 4,
+  },
+  wideTitle: {
+    marginBottom: 24,
+  },
+  link: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    cursor: 'pointer',
+  },
+  linkText: {
+    fontSize: 16,
   },
   skeleton: {
     height: 48,

@@ -230,4 +230,4 @@ export const Spacing = {
 } as const;
 
 /** Space under the scroll content, so that the last item scrolls above the floating tab bar. */
-export const BottomTabInset = (Platform.select({ ios: 50, android: 80 }) ?? 0) + spacing.md;
+export const BottomTabInset = (Platform.select({ ios: 50, android: 80, web: 80 }) ?? 0) + spacing.md;

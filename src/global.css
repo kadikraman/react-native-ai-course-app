@@ -7,3 +7,18 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+/* Web keyboard focus: a 2 px gap in the background color, then a 2 px accent ring.
+   AppearanceProvider sets the variables for the current theme and mode. */
+:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--focus-gap, #f6f1e9),
+    0 0 0 4px var(--focus-ring, #3d5e8c);
+}
+
+/* The native-style text fields draw their own focus ring on their frame. */
+input:focus-visible,
+textarea:focus-visible {
+  box-shadow: none;
+}
