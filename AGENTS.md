@@ -53,15 +53,19 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Deploying
 
-Deploying means exporting the whole web app, the screens and the API routes, and uploading it to Expo Hosting. There it runs at the production URL https://my-home-app.expo.app (for example, https://my-home-app.expo.app/ for the app and https://my-home-app.expo.app/api/ideas?topic=dinner for an API route).
+Deploying means deploying the Convex functions to production, then exporting the whole web app, the screens and the API routes, and uploading it to Expo Hosting. There it runs at the production URL https://my-home-app.expo.app (for example, https://my-home-app.expo.app/ for the app and https://my-home-app.expo.app/api/ideas?topic=dinner for an API route).
 
-Run these two commands, in this order:
+Each push to `main` deploys automatically: the EAS workflow `.eas/workflows/deploy.yml` runs the steps below in the `production` EAS environment. The web deploy starts only after the Convex deploy succeeds. See `docs/decisions/2026-12-02-deploy-workflow.md`.
+
+To deploy by hand, run these three commands, in this order:
 
 ```bash
+npx convex deploy
 npx expo export --platform web
 eas deploy --prod --environment production
 ```
 
+- `npx convex deploy` deploys the Convex functions to the production deployment. Do it first, so the web app never calls functions that are not deployed yet.
 - `npx expo export --platform web` exports the web screens and the API routes to `dist/`.
 - `eas deploy --prod --environment production` uploads them as the production deployment, and gives the app the environment variables from the `production` environment on EAS.
 
