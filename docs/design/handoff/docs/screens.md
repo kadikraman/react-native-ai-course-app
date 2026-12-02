@@ -56,13 +56,23 @@ Screenshots: `Shopping-light.png`, `Shopping-dark.png` (with a row swiped), `Sho
 | Server error | Title only (no names, sphere or add row). The error state: an icon, "Could not reach the server." and a "Try again" text button with a refresh icon. |
 | Long list (scrolled) | The title and the large sphere scroll away. A compact bar stays at the top, on `background` at 95% opacity with a bottom `separator` line. It holds: "Shopping list" (20/26 bold), the count ("2/12", `textSecondary`), a 44 pt sphere with no pill, and the add row below them. |
 
-### Web layout (C layout)
+### Web layout (cards with avatars)
+
+Screenshots: `Web-shopping-light.png`, `Web-shopping-dark.png`, `Web-tablet-shopping.png`, `Web-phone-shopping.png`
 
 - Top bar (see `docs/layout-and-navigation.md`).
 - Content max 1240 px wide, with 56 px top padding and 48 px side padding. 2 columns with a 56 px gap, which wrap on narrow screens:
-  - Left column (320 to 380 px): the household names label (`type.label`), the title "Shopping list" (`type.titleDesktop`), the sphere at 220 px with 44 px vertical margin, then the add row.
-  - Right column (fills the rest): one card (`backgroundElement`, radius 28, 24 px padding). It holds a table with the columns checkbox (44), Item, Added by (110), Done by (110) and remove (52). Column headers use `type.label`. A separator sits under the header. The "Done" group has its own label. Rows are 60 px tall, with radius 16. The hover row uses `backgroundSelected`.
-- At phone widths below 768 px, use the phone layout.
+  - **Left column** (360 px): the household names label (`type.label`), the title "Shopping list" (`type.titleDesktop`), then the sphere at 200 px, **centered horizontally in the column**, with 40 px above and below it, then the add row (the same pill as on the phone).
+  - **Right column** (at least 460 px, fills the rest): 2 groups, "To get" and "Done". Each group has a label (15 px bold) with a count pill (`backgroundSelected`, `textSecondary`, 13 px). There is 24 px above the "Done" label.
+  - **Item cards**, with a 10 px gap. Each card: radius 20, `backgroundElement`, the card shadow in light mode (a `separator` border in dark mode), min height 68, padding 10/14/10/8.
+    - Left: the checkbox in a 44 px target.
+    - Middle: the item name (17/22, weight 600, at most 2 lines) and the by-line below it (13/18, weight 500, `textSecondary`): "Added by Kadi" or "Added by Kadi · Done by Sam". A tap on the checkbox, the name or the by-line ticks or unticks the item.
+    - Right: the people avatars (see `docs/components.md`, Avatar). An item to get shows the avatar of the person who added it. A ticked item also shows the avatar of the person who ticked it off. This avatar is filled with `accent` and overlaps the first by 8 px.
+    - Far right: a 40 px space for the Remove button.
+  - Ticked cards are at 85% opacity, with the name struck through in `textSecondary`.
+  - Hover or keyboard focus on a card: a 2 px `separator` outline, and the round Remove button shows (40 px, `background` fill, trash icon in `danger`). On touch screens, the Remove button is always visible.
+- The text input in the add row has a zero base width (`flex: 1 1 0; width: 0`), so the add row never forces the left column wider than 360 px.
+- Below 768 px, use the phone layout (`Web-phone-shopping.png`).
 
 ---
 

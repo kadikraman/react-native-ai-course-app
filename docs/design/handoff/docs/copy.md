@@ -26,6 +26,8 @@ All text in the app. **PROPOSED** marks new text from the designer. Use it, but 
 | Server error | Could not reach the server. |
 | Retry | Try again |
 | Sphere label (screen reader) | {done} of {total} items done (**PROPOSED**) |
+| Web group labels | To get / Done (**PROPOSED**) |
+| Avatar tooltips (web) | Added by {name} / Done by {name} (**PROPOSED**) |
 
 ## Idea jar
 

@@ -8,6 +8,8 @@ type WebColumnsProps = {
   right: ReactNode;
   /** [min, max] width of the left column. */
   leftWidth: [number, number];
+  /** The base width of the right column, before it grows. Default 520. */
+  rightBasis?: number;
 };
 
 /**
@@ -15,12 +17,12 @@ type WebColumnsProps = {
  * 48 px side padding and a 56 px gap. The columns wrap when there is no space.
  * See docs/decisions/2026-12-01-web-top-bar-two-columns.md
  */
-export function WebColumns({ left, right, leftWidth }: WebColumnsProps) {
+export function WebColumns({ left, right, leftWidth, rightBasis = 520 }: WebColumnsProps) {
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       <View style={styles.row}>
         <View style={[styles.left, { flexBasis: leftWidth[0], maxWidth: leftWidth[1] }]}>{left}</View>
-        <View style={styles.right}>{right}</View>
+        <View style={[styles.right, { flexBasis: rightBasis }]}>{right}</View>
       </View>
     </ScrollView>
   );
@@ -48,7 +50,6 @@ const styles = StyleSheet.create({
   right: {
     flexGrow: 999,
     flexShrink: 1,
-    flexBasis: 520,
     minWidth: 0,
   },
 });

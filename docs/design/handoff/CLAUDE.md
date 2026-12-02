@@ -90,7 +90,8 @@ Check: compare with `Name-light.png`, `Name-dark.png` and `Name-error.png`. The 
 - Replace the web pill tab bar with the top bar.
 - Build the desktop layouts for Shopping, Idea jar, Settings and the Name screen. Make them fluid, with the breakpoints in `docs/layout-and-navigation.md`.
 - Below 768 px, the web app uses the phone layout.
-- Build the custom web confirmation dialog (it replaces `window.confirm`) and the hover Remove button on rows.
+- Shopping on web uses item cards with avatars, in To get and Done groups, with the sphere centered in the left column. It does not use a table.
+- Build the custom web confirmation dialog (it replaces `window.confirm`) and the hover Remove button on the item cards.
 
 Check: compare at 390, 1024 and 1440 px wide with the `Web-*.png` and `Settings-desktop-*.png` screenshots. Use the keyboard only: you can reach and use every control, focus is visible, and the dialog traps focus and closes with Escape.
 

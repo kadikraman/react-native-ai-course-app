@@ -63,7 +63,11 @@ const styles = StyleSheet.create({
     padding: 6,
     borderRadius: radius.pill,
   },
+  // A zero base width, so that the add row never forces its column wider.
   field: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    width: 0,
   },
 });

@@ -66,6 +66,7 @@ Scope: the design in `docs/design/handoff/` (start with its `CLAUDE.md`), with t
 - Card labels: "Dinner idea", "Idea for the kids", "Home care tip".
 - Join helper: "Type the invite code from another household to share its list."
 - Buttons: "Copy", "Share", and "Copied" after a copy.
+- Web Shopping group labels: "To get", "Done". Avatar tooltips: "Added by {name}", "Done by {name}" (added with the updated handoff on 2026-12-02).
 - Share message (new, not in the handoff): "Join my household in My Home with the invite code {code}".
 - Appearance: "Appearance", "Mode", "Automatic", "Light", "Dark", "Automatic follows the light or dark setting of your device.", "Theme", "Denim", "Terracotta", "Plum", "Default", "The theme changes the accent color and the font. Mode and theme apply only on this device."
 

@@ -40,7 +40,15 @@ On the phone, buttons are native controls. Apply the colors and the height. The 
 - Ticked: the name is struck through, in `textSecondary`.
 - A tap anywhere on the row ticks or unticks the item. Accessibility: role checkbox, with a checked state. The label is the name, and the hint is the by-line.
 - Swiped (phone): the row moves 96 pt to the left and shows the `danger` Remove area.
-- Web hover row: `backgroundSelected`, radius 16, with the round Remove button (44 px, `backgroundElement`, trash icon in `danger`).
+- Web card: the same card, with the avatars on the right and the Remove button on hover or focus. See `docs/screens.md`, Shopping, Web layout.
+
+## Avatar (web item cards)
+
+- A circle with the first letter of the member's name, 28 px, 12 px bold.
+- Added by: `backgroundSelected` fill, `textSecondary` letter.
+- Done by: `accent` fill, `onAccent` letter. It overlaps the "added by" avatar by 8 px, with a 2 px ring in `backgroundElement`.
+- The avatars repeat what the by-line says, so they are decoration for screen readers (hidden). On hover, show a tooltip: "Added by Kadi" or "Done by Sam".
+- Two members with the same first letter: use the first 2 letters.
 
 ## Grouped list row (households)
 

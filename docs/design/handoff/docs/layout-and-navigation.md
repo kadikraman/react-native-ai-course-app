@@ -16,13 +16,13 @@ How each screen changes:
 
 | Screen | Phone | Tablet | Desktop |
 | --- | --- | --- | --- |
-| Shopping | Title, sphere next to the title, add field, item cards. Bottom tab bar. | Top bar. Title and sphere side by side, add field below, item table at full width. | Top bar. Left: title, sphere (220), add field. Right: item table in a card. |
+| Shopping | Title, sphere next to the title, add field, item cards. Bottom tab bar. | Top bar. Left column: title, sphere, add field. Right: item cards. The columns stack below about 980 px. | Top bar. Left: title, centered sphere (200), add field. Right: item cards with avatars, in To get and Done groups. |
 | Idea jar | Title, chips that wrap, idea card. | Top bar. Topics in one row of chips, idea card at full width. | Top bar. Left: title and topics as a list. Right: large idea card. |
 | Settings | One column of cards. Bottom tab bar. | Top bar. One column of cards, max 720, centered. | Top bar. Left: title and section links. Right: cards. |
 | Name screen | Full screen above the keyboard. | Centered card, max 480. | Centered card, max 480. |
 | Navigation | Tab bar: 3 to 5 tabs, then More. | Top bar: up to 5 features, then More. | Top bar: up to 5 features, then More. Settings is a gear button. |
 
-Use flex wrap, as in the mockups: the left column has `flex: 1 1 320px` with a max width, and the right column has `flex: 999 1 520px` with `min-width: 0`. Wide tables scroll sideways inside their card. They never make the page scroll sideways.
+Use flex wrap, as in the mockups: the left column has `flex: 1 1 320px` with a max width, and the right column has `flex: 999 1 520px` with `min-width: 0`. Content never makes the page scroll sideways.
 
 ## Navigation today (3 features)
 

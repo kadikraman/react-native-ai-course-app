@@ -197,6 +197,7 @@ export const size = {
   field: 48,
   fieldLarge: 56,
   checkbox: 26,
+  avatar: 28,
   sphere: { phone: 108, compact: 44, desktop: 220 },
   sphereRing: 5,
   contentMaxWidth: 1240,

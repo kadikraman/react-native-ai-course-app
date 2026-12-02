@@ -1,18 +1,17 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AddItemForm } from '@/components/shopping-list/add-item-form';
 import { LiquidSphere } from '@/components/shopping-list/liquid-sphere';
-import { RoundCheckbox } from '@/components/shopping-list/shopping-list-item-row';
+import { attribution, RoundCheckbox } from '@/components/shopping-list/shopping-list-item-row';
 import { ThemedText } from '@/components/themed-text';
-import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Spinner } from '@/components/ui/spinner';
 import { EmptyState } from '@/components/ui/states';
 import { WebColumns } from '@/components/web-columns';
-import { size } from '@/constants/theme';
+import { cardShadow, radius, size } from '@/constants/theme';
 import type { ShoppingItem } from '@/hooks/use-shopping-list';
-import { useTheme } from '@/hooks/use-theme';
+import { useAppearance, useTheme } from '@/hooks/use-theme';
 
 type ShoppingWideProps = {
   memberNames: string[];
@@ -24,7 +23,14 @@ type ShoppingWideProps = {
   onRemove: (id: ShoppingItem['id']) => void;
 };
 
-/** Shopping on web from 768 px: title, sphere and add row on the left, the item table on the right. */
+const LEFT_WIDTH = 360;
+const SPHERE_SIZE = 200;
+
+/**
+ * Shopping on web from 768 px: title, a centered sphere and the add row on the left; item
+ * cards with avatars in "To get" and "Done" groups on the right. The columns stack below
+ * about 980 px. See docs/design/handoff/docs/screens.md, Shopping, Web layout.
+ */
 export function ShoppingWide({
   memberNames,
   items,
@@ -36,10 +42,12 @@ export function ShoppingWide({
 }: ShoppingWideProps) {
   const toGet = items.filter((item) => !item.checked);
   const done = items.filter((item) => item.checked);
+  const initials = initialsFor(memberNames, items);
 
   return (
     <WebColumns
-      leftWidth={[380, 380]}
+      leftWidth={[LEFT_WIDTH, LEFT_WIDTH]}
+      rightBasis={460}
       left={
         <View style={styles.left}>
           <ThemedText type="label" themeColor="textSecondary" numberOfLines={2}>
@@ -54,73 +62,97 @@ export function ShoppingWide({
               total={items.length}
               celebration={celebration}
               loading={!loaded}
-              size={size.sphere.desktop}
+              size={SPHERE_SIZE}
             />
           </View>
           <AddItemForm onAdd={onAdd} />
         </View>
       }
       right={
-        <Card radius={28} style={styles.tableCard}>
-          {!loaded ? (
-            <View style={styles.loading}>
-              <Spinner label="Loading the list" />
-            </View>
-          ) : items.length === 0 ? (
-            <EmptyState icon="bag" title="Nothing on this list yet" />
-          ) : (
-            // A narrow window scrolls the table sideways inside its card.
-            <ScrollView horizontal contentContainerStyle={styles.tableScroll}>
-              <View style={styles.table} role="table">
-                <HeaderRow />
+        !loaded ? (
+          <View style={styles.loading}>
+            <Spinner label="Loading the list" />
+          </View>
+        ) : items.length === 0 ? (
+          <EmptyState icon="bag" title="Nothing on this list yet" />
+        ) : (
+          <View>
+            {toGet.length > 0 ? (
+              <Group label="To get" count={toGet.length}>
                 {toGet.map((item) => (
-                  <ItemRow key={item.id} item={item} onCheckedChange={onCheckedChange} onRemove={onRemove} />
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    initials={initials}
+                    onCheckedChange={onCheckedChange}
+                    onRemove={onRemove}
+                  />
                 ))}
-                {done.length > 0 ? (
-                  <>
-                    <View style={styles.doneLabel}>
-                      <ThemedText type="label" themeColor="textSecondary">
-                        Done
-                      </ThemedText>
-                    </View>
-                    <Separator />
-                    {done.map((item) => (
-                      <ItemRow key={item.id} item={item} onCheckedChange={onCheckedChange} onRemove={onRemove} />
-                    ))}
-                  </>
-                ) : null}
+              </Group>
+            ) : null}
+            {done.length > 0 ? (
+              <View style={toGet.length > 0 ? styles.doneGroup : undefined}>
+                <Group label="Done" count={done.length}>
+                  {done.map((item) => (
+                    <ItemCard
+                      key={item.id}
+                      item={item}
+                      initials={initials}
+                      onCheckedChange={onCheckedChange}
+                      onRemove={onRemove}
+                    />
+                  ))}
+                </Group>
               </View>
-            </ScrollView>
-          )}
-        </Card>
+            ) : null}
+          </View>
+        )
       }
     />
   );
 }
 
-function Separator() {
-  const colors = useTheme();
-  return <View style={[styles.separator, { backgroundColor: colors.separator }]} />;
+/**
+ * The letters on the avatars: the first letter of each name, or the first 2 letters when
+ * two members share a first letter.
+ */
+function initialsFor(memberNames: string[], items: ShoppingItem[]) {
+  const names = new Set(memberNames);
+  for (const item of items) {
+    names.add(item.addedByName);
+    if (item.checkedByName) names.add(item.checkedByName);
+  }
+  const firstLetters = new Map<string, number>();
+  for (const name of names) {
+    const letter = name.trim().charAt(0).toUpperCase();
+    firstLetters.set(letter, (firstLetters.get(letter) ?? 0) + 1);
+  }
+  return (name: string) => {
+    const trimmed = name.trim();
+    const letter = trimmed.charAt(0).toUpperCase();
+    if ((firstLetters.get(letter) ?? 0) > 1 && trimmed.length > 1) {
+      return letter + trimmed.charAt(1).toLowerCase();
+    }
+    return letter;
+  };
 }
 
-function HeaderRow() {
+function Group({ label, count, children }: { label: string; count: number; children: React.ReactNode }) {
+  const colors = useTheme();
   return (
-    <>
-      <View style={styles.headerRow} role="row">
-        <View style={styles.checkCol} />
-        <ThemedText type="label" themeColor="textSecondary" style={styles.itemCol}>
-          Item
+    <View style={styles.group}>
+      <View style={styles.groupLabel}>
+        <ThemedText type="secondary" weight={700} accessibilityRole="header">
+          {label}
         </ThemedText>
-        <ThemedText type="label" themeColor="textSecondary" style={styles.byCol}>
-          Added by
-        </ThemedText>
-        <ThemedText type="label" themeColor="textSecondary" style={styles.byCol}>
-          Done by
-        </ThemedText>
-        <View style={styles.removeCol} />
+        <View style={[styles.countPill, { backgroundColor: colors.backgroundSelected }]}>
+          <ThemedText type="caption" weight={600} themeColor="textSecondary">
+            {String(count)}
+          </ThemedText>
+        </View>
       </View>
-      <Separator />
-    </>
+      <View style={styles.cards}>{children}</View>
+    </View>
   );
 }
 
@@ -129,59 +161,75 @@ const noSubscribe = () => () => {};
 const isTouch = () => window.matchMedia?.('(hover: none)').matches === true;
 const notTouch = () => false;
 
-type ItemRowProps = {
+type ItemCardProps = {
   item: ShoppingItem;
+  initials: (name: string) => string;
   onCheckedChange: (id: ShoppingItem['id'], checked: boolean) => void;
   onRemove: (id: ShoppingItem['id']) => void;
 };
 
 /**
- * One row. The whole row ticks the item. The round Remove button shows on hover or
- * keyboard focus, and always on touch screens. See docs/decisions/2026-12-01-web-hover-remove.md
+ * One item card. The checkbox, the name and the by-line tick or untick the item. Hover or
+ * keyboard focus shows a 2 px outline and the round Remove button, which is always visible
+ * on touch screens. See docs/decisions/2026-12-01-web-hover-remove.md
  */
-function ItemRow({ item, onCheckedChange, onRemove }: ItemRowProps) {
-  const colors = useTheme();
+function ItemCard({ item, initials, onCheckedChange, onRemove }: ItemCardProps) {
+  const { colors, scheme } = useAppearance();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const touch = useSyncExternalStore(noSubscribe, isTouch, notTouch);
   const active = hovered || focused;
+  const byLine = attribution(item);
 
   return (
     <View
-      role="row"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      style={[styles.row, active && { backgroundColor: colors.backgroundSelected }]}>
+      style={[
+        styles.card,
+        { backgroundColor: colors.backgroundElement },
+        scheme === 'dark' ? { borderWidth: 1, borderColor: colors.separator } : { boxShadow: cardShadow },
+        active && { outlineWidth: 2, outlineStyle: 'solid', outlineColor: colors.separator },
+        item.checked && styles.ticked,
+      ]}>
       <Pressable
         role="checkbox"
         aria-checked={item.checked}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: item.checked }}
         accessibilityLabel={item.name}
+        accessibilityHint={byLine}
         onPress={() => onCheckedChange(item.id, !item.checked)}
         style={styles.tickArea}>
-        <View style={styles.checkCol}>
+        <View style={styles.checkTarget}>
           <RoundCheckbox checked={item.checked} />
         </View>
-        <ThemedText
-          type="body"
-          numberOfLines={2}
-          style={[
-            styles.itemCol,
-            item.checked && { color: colors.textSecondary, textDecorationLine: 'line-through' },
-          ]}>
-          {item.name}
-        </ThemedText>
-        <ThemedText type="secondary" themeColor="textSecondary" numberOfLines={1} style={styles.byCol}>
-          {item.addedByName}
-        </ThemedText>
-        <ThemedText type="secondary" themeColor="textSecondary" numberOfLines={1} style={styles.byCol}>
-          {item.checked ? (item.checkedByName ?? '') : ''}
-        </ThemedText>
+        <View style={styles.text}>
+          <ThemedText
+            type="body"
+            numberOfLines={2}
+            style={item.checked && { color: colors.textSecondary, textDecorationLine: 'line-through' }}>
+            {item.name}
+          </ThemedText>
+          <ThemedText type="caption" weight={500} themeColor="textSecondary" numberOfLines={1}>
+            {byLine}
+          </ThemedText>
+        </View>
       </Pressable>
-      <View style={styles.removeCol}>
+
+      {/* The avatars repeat the by-line, so screen readers skip them. */}
+      <View style={styles.avatars} aria-hidden importantForAccessibility="no-hide-descendants">
+        <Avatar letter={initials(item.addedByName)} tooltip={`Added by ${item.addedByName}`} />
+        {item.checked && item.checkedByName ? (
+          <View style={styles.overlap}>
+            <Avatar letter={initials(item.checkedByName)} tooltip={`Done by ${item.checkedByName}`} done />
+          </View>
+        ) : null}
+      </View>
+
+      <View style={styles.removeSpace}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Remove ${item.name}`}
@@ -189,13 +237,45 @@ function ItemRow({ item, onCheckedChange, onRemove }: ItemRowProps) {
           style={({ pressed }) => [
             styles.removeButton,
             {
-              backgroundColor: pressed ? colors.backgroundSelected : colors.backgroundElement,
+              backgroundColor: pressed ? colors.backgroundSelected : colors.background,
               opacity: touch || active ? 1 : 0,
             },
           ]}>
-          <Icon name="trash" size={20} color={colors.danger} />
+          <Icon name="trash" size={18} color={colors.danger} />
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+/** A 28 px circle with the member's initial. "Done by" is filled with the accent color. */
+function Avatar({ letter, tooltip, done }: { letter: string; tooltip: string; done?: boolean }) {
+  const colors = useTheme();
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <View onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
+      <View
+        style={[
+          styles.avatar,
+          done
+            ? { backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.backgroundElement }
+            : { backgroundColor: colors.backgroundSelected },
+        ]}>
+        <ThemedText
+          type="caption"
+          weight={700}
+          style={[styles.avatarText, { color: done ? colors.onAccent : colors.textSecondary }]}>
+          {letter}
+        </ThemedText>
+      </View>
+      {hovered ? (
+        <View pointerEvents="none" style={[styles.tooltip, { backgroundColor: colors.text }]}>
+          <ThemedText type="caption" weight={600} numberOfLines={1} style={{ color: colors.background }}>
+            {tooltip}
+          </ThemedText>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -207,68 +287,99 @@ const styles = StyleSheet.create({
   sphere: {
     // Centered in the left column, in line with the add row below it.
     alignSelf: 'center',
-    marginVertical: 44,
-  },
-  tableCard: {
-    padding: 24,
+    marginVertical: 40,
   },
   loading: {
     paddingVertical: 48,
   },
-  tableScroll: {
-    flexGrow: 1,
+  group: {
+    gap: 12,
   },
-  table: {
-    flex: 1,
-    minWidth: 520,
+  doneGroup: {
+    marginTop: 24,
   },
-  headerRow: {
+  groupLabel: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingBottom: 14,
+    gap: 8,
+    paddingHorizontal: 6,
   },
-  separator: {
-    height: 1,
-    marginBottom: 4,
+  countPill: {
+    minWidth: 24,
+    paddingHorizontal: 8,
+    paddingVertical: 1,
+    borderRadius: 999,
+    alignItems: 'center',
   },
-  doneLabel: {
-    paddingHorizontal: 12,
-    paddingTop: 28,
-    paddingBottom: 14,
+  cards: {
+    gap: 10,
   },
-  row: {
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 60,
-    borderRadius: 16,
-    paddingHorizontal: 12,
+    minHeight: 68,
+    paddingTop: 10,
+    paddingRight: 14,
+    paddingBottom: 10,
+    paddingLeft: 8,
+    borderRadius: radius.row,
+  },
+  ticked: {
+    opacity: 0.85,
   },
   tickArea: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 60,
+    gap: 8,
     cursor: 'pointer',
   },
-  checkCol: {
-    width: 44,
+  checkTarget: {
+    width: size.touchTarget,
+    height: size.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  itemCol: {
+  text: {
     flex: 1,
-    paddingRight: 16,
+    gap: 2,
+    paddingRight: 12,
   },
-  byCol: {
-    width: 110,
+  avatars: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  removeCol: {
-    width: 52,
+  overlap: {
+    marginLeft: -8,
+  },
+  avatar: {
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: size.avatar / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  tooltip: {
+    position: 'absolute',
+    bottom: size.avatar + 6,
+    right: 0,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    zIndex: 10,
+  },
+  removeSpace: {
+    width: 40 + 8,
     alignItems: 'flex-end',
   },
   removeButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     cursor: 'pointer',
