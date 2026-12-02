@@ -53,7 +53,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Deploying
 
-Deploying means exporting the whole web app, the screens and the API routes, and uploading it to Expo Hosting. There it runs at the production URL https://my-home-app.expo.app (for example, https://my-home-app.expo.app/ for the app and https://my-home-app.expo.app/api/hello for an API route).
+Deploying means exporting the whole web app, the screens and the API routes, and uploading it to Expo Hosting. There it runs at the production URL https://my-home-app.expo.app (for example, https://my-home-app.expo.app/ for the app and https://my-home-app.expo.app/api/ideas?topic=dinner for an API route).
 
 Run these two commands, in this order:
 
