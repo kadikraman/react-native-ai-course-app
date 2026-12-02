@@ -38,7 +38,7 @@ Scope: three Expo Router routes (`/privacy`, `/support`, `/delete-data`), two li
 - [x] 4. `/support` route (`src/app/support.tsx`) with the Support content. Evidence: as in step 3.
 - [x] 5. `/delete-data` route (`src/app/delete-data.tsx`) with the Delete data content. Evidence: as in step 3.
 - [x] 6. Links to Support and Privacy in Settings. Evidence: an `agent-device` screenshot in Expo Go on the iOS Simulator, and a tap on each link opens its page. (Done on 2026-12-02 after the move to a root Stack: in Expo Go on the iPhone 17 Pro simulator, Privacy Policy and Support open with a "Back" button, Back returns to Settings, and the 4 tabs still open. On the web export, all routes return 200, the three pages have their own titles, and `/privacy` opens with no name. The pages use the placeholder `support@example.com` from `src/constants/legal.ts`.)
-- [ ] 7. Deploy and check. Push to `main`, so that `.eas/workflows/deploy.yml` publishes the pages. Evidence: `curl` gets status 200 and the page title for the three URLs on https://my-home-app.expo.app, with no sign-in.
+- [x] 7. Deploy and check. Push to `main`, so that `.eas/workflows/deploy.yml` publishes the pages. Evidence: `curl` gets status 200 and the page title for the three URLs on https://my-home-app.expo.app, with no sign-in. (Done on 2026-12-02: the Deploy runs for `954fbea` and `b70d458` succeeded. `/`, `/settings`, `/privacy`, `/support` and `/delete-data` return 200 with their titles, and the rendered Support page shows `my-home-app@kadi.dev`. The HTML from the server has the title but not the page text: the text needs JavaScript, as on every route of the app.)
 - [ ] 8. Store forms (the user does this step). App Store Connect: Support URL `/support`, Privacy Policy URL `/privacy`, and the App Privacy details. Play Console: privacy policy URL `/privacy`, the contact email, the Data safety form, and the account deletion URL `/delete-data`. Evidence: both consoles accept the fields, and the answers match the Privacy Policy.
 
 ## Page content
@@ -83,7 +83,7 @@ Scope: three Expo Router routes (`/privacy`, `/support`, `/delete-data`), two li
 ## Assumptions and open questions
 
 - Settled: after "Delete my data", shared items and wheel options stay, as added by "a former member". See ["Delete my data" deletes the member and keeps shared items](../decisions/2026-12-02-delete-my-data.md).
-- Open: the support and privacy email address. The pages use the placeholder `SUPPORT_EMAIL` in `src/constants/legal.ts`. Step 7 waits until it is set.
+- Settled: the support and privacy email is `my-home-app@kadi.dev` (`SUPPORT_EMAIL` in `src/constants/legal.ts`).
 - Settled in step 1: the IP address and the device ID are kept at most about two days. Expo's retention is not stated; the policy links to Expo's privacy policy.
 - Not researched: rules for children, and regional laws (GDPR, CCPA).
 
