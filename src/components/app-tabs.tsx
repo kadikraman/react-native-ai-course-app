@@ -10,6 +10,7 @@ export default function AppTabs() {
     <NativeTabs
       backgroundColor={colors.background}
       indicatorColor={colors.backgroundSelected}
+      rippleColor={`${colors.accent}26`}
       tintColor={colors.accent}
       iconColor={{ default: colors.text, selected: colors.accent }}
       labelStyle={{ default: { color: colors.text }, selected: { color: colors.accent } }}>
